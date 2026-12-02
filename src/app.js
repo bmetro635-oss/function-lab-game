@@ -44,6 +44,7 @@ export function initFunctionLabApp() {
   // Stage 1 UI state
   let s1Type = 'ax2';
   let s1Coeff = 1;
+  let s1Animating = false;
 
   // Stage 2 UI state
   let s2PassportAnswers = {};
@@ -52,6 +53,7 @@ export function initFunctionLabApp() {
   let blitzInterval = null;
   let blitzRemaining = 20;
   let blitzPaused = false;
+  let blitzNoTimer = false;
 
   // Sandbox state
   const sandboxLayers = {
@@ -59,6 +61,7 @@ export function initFunctionLabApp() {
     ax3: { active: true, coeff: 0.5, label: 'Кубтық парабола', colorVar: 'ax3' },
     inv: { active: true, coeff: 4, label: 'Гипербола', colorVar: 'inv' }
   };
+  let sandboxInitialized = false;
 
   function stopBlitzTimer() {
     if (blitzInterval) {
@@ -69,6 +72,9 @@ export function initFunctionLabApp() {
 
   function showScreen(name) {
     stopBlitzTimer();
+    s1Animating = false;
+    Object.values(planes).forEach((p) => p.cancelPulse());
+
     Object.entries(screens).forEach(([key, el]) => {
       el.classList.toggle('hidden', key !== name);
     });
@@ -119,12 +125,20 @@ export function initFunctionLabApp() {
     Object.values(planes).forEach((p) => p.render());
   });
 
-  $('btn-theme').addEventListener('click', () => {
-    const isDark = document.documentElement.classList.toggle('dark');
+  function syncThemeButton() {
+    const isDark = document.documentElement.classList.contains('dark');
     $('btn-theme').textContent = isDark ? 'Күндізгі режим' : 'Түнгі режим';
     $('btn-theme').classList.toggle('active', isDark);
+  }
+
+  $('btn-theme').addEventListener('click', () => {
+    document.documentElement.classList.toggle('dark');
+    syncThemeButton();
     Object.values(planes).forEach((p) => p.render());
   });
+
+  window.addEventListener('themechange', syncThemeButton);
+  syncThemeButton();
 
   $('btn-sound').addEventListener('click', () => {
     const on = sound.toggle();
@@ -217,7 +231,8 @@ export function initFunctionLabApp() {
   $('btn-open-sandbox').addEventListener('click', () => {
     sound.tick();
     showScreen('sandbox');
-    renderSandbox();
+    initSandboxDOM();
+    updateSandboxSceneAndTable();
   });
 
   // Status bar renderer
@@ -262,6 +277,10 @@ export function initFunctionLabApp() {
   }
 
   // ================= STAGE 1 =================
+  function isStage1Locked() {
+    return !session || s1Animating || session.getProgressInfo().roundResolved;
+  }
+
   function syncStage1Controls() {
     const pool = STAGE1_COEFF_SETS[s1Type];
     if (!pool.includes(s1Coeff)) {
@@ -293,7 +312,7 @@ export function initFunctionLabApp() {
 
     chipsBox.querySelectorAll('.coeff-chip').forEach((chip) => {
       chip.addEventListener('click', () => {
-        if (session.getProgressInfo().roundResolved) return;
+        if (isStage1Locked()) return;
         s1Coeff = Number(chip.dataset.cval);
         sound.tick();
         syncStage1Controls();
@@ -304,6 +323,7 @@ export function initFunctionLabApp() {
 
   function updateStage1Canvas(extraCurves = [], pointStatuses = null) {
     const round = session.getCurrentRound();
+    if (!round) return;
     const pts = round.points.map((p) => ({
       ...p,
       status: pointStatuses ? pointStatuses(p) : 'pending'
@@ -317,9 +337,9 @@ export function initFunctionLabApp() {
   function renderStage1Round() {
     showScreen('stage1');
     const round = session.getCurrentRound();
-    // Start user on a different default so it isn't pre-solved by luck!
     s1Type = round.targetType === 'ax2' ? 'ax3' : 'ax2';
     s1Coeff = 1;
+    s1Animating = false;
 
     $('s1-targets-text').textContent = `Нысана нүктелер: ${round.points.map((p) => `${p.label}(${formatNumKz(p.x)}; ${formatNumKz(p.y)})`).join(', ')}`;
     $('s1-hint-box').classList.add('hidden');
@@ -335,7 +355,7 @@ export function initFunctionLabApp() {
 
   document.querySelectorAll('#screen-stage1 .func-type-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (!session || session.getProgressInfo().roundResolved) return;
+      if (isStage1Locked()) return;
       s1Type = btn.dataset.ftype;
       s1Coeff = snapCoeffForType(s1Type, s1Coeff, true);
       sound.tick();
@@ -345,7 +365,7 @@ export function initFunctionLabApp() {
   });
 
   $('s1-slider').addEventListener('input', (e) => {
-    if (!session || session.getProgressInfo().roundResolved) return;
+    if (isStage1Locked()) return;
     const pool = STAGE1_COEFF_SETS[s1Type];
     s1Coeff = pool[Number(e.target.value)];
     sound.tick();
@@ -354,7 +374,7 @@ export function initFunctionLabApp() {
   });
 
   $('btn-s1-minus').addEventListener('click', () => {
-    if (!session || session.getProgressInfo().roundResolved) return;
+    if (isStage1Locked()) return;
     const pool = STAGE1_COEFF_SETS[s1Type];
     const idx = Math.max(0, pool.indexOf(s1Coeff) - 1);
     s1Coeff = pool[idx];
@@ -364,7 +384,7 @@ export function initFunctionLabApp() {
   });
 
   $('btn-s1-plus').addEventListener('click', () => {
-    if (!session || session.getProgressInfo().roundResolved) return;
+    if (isStage1Locked()) return;
     const pool = STAGE1_COEFF_SETS[s1Type];
     const idx = Math.min(pool.length - 1, pool.indexOf(s1Coeff) + 1);
     s1Coeff = pool[idx];
@@ -379,11 +399,19 @@ export function initFunctionLabApp() {
   });
 
   $('btn-s1-fire').addEventListener('click', () => {
-    if (!session || session.getProgressInfo().roundResolved) return;
+    if (isStage1Locked()) return;
+    const capturedSession = session;
+    const capturedType = s1Type;
+    const capturedCoeff = s1Coeff;
+    s1Animating = true;
     $('btn-s1-fire').disabled = true;
 
     planes.stage1.animatePulse(() => {
-      const res = session.submitStage1(s1Type, s1Coeff);
+      s1Animating = false;
+      if (session !== capturedSession || screens.stage1.classList.contains('hidden')) return;
+      if (session.getStageNumber() !== 1 || session.getProgressInfo().roundResolved) return;
+
+      const res = session.submitStage1(capturedType, capturedCoeff);
       const fb = $('s1-feedback');
       fb.classList.remove('hidden', 'ok', 'err');
 
@@ -406,7 +434,7 @@ export function initFunctionLabApp() {
         fb.classList.add('err');
         fb.innerHTML = res.explanationHTML;
         const extra = res.revealTarget
-          ? [{ type: res.revealTarget.type, coeff: res.revealTarget.coeff, color: '#16A34A', dashed: true }]
+          ? [{ type: res.revealTarget.type, coeff: res.revealTarget.coeff, color: '#15803D', dashed: true }]
           : [];
         updateStage1Canvas(extra, () => 'miss');
         $('btn-s1-fire').classList.add('hidden');
@@ -507,10 +535,8 @@ export function initFunctionLabApp() {
   }
 
   function revealStage2ProofGraph(round) {
-    const sampleX = 2;
-    const sampleY = evalFunc(round.targetType, round.targetCoeff, sampleX);
-    const pts = sampleY !== null && Math.abs(sampleY) <= 8
-      ? [{ label: 'A', x: sampleX, y: sampleY, status: 'hit' }]
+    const pts = round.proofPoint
+      ? [{ ...round.proofPoint, status: 'hit' }]
       : [];
     planes.stage2.setScene({
       curves: [{ type: round.targetType, coeff: round.targetCoeff }],
@@ -569,11 +595,14 @@ export function initFunctionLabApp() {
     $('s3-prompt').innerHTML = round.promptHTML;
 
     if (round.graphPreview) {
+      const curves = round.graphPreview.curves || [{ type: round.graphPreview.type, coeff: round.graphPreview.coeff }];
       planes.stage3.setScene({
-        curves: [{ type: round.graphPreview.type, coeff: round.graphPreview.coeff }],
+        curves,
         points: round.graphPreview.points || []
       });
-      $('s3-canvas-note').textContent = 'Сызбадағы график пен белгіленген нүктеге назар аудар.';
+      $('s3-canvas-note').textContent = curves.length > 1
+        ? 'Екі графиктің орналасуы мен тіктігін салыстыр.'
+        : 'Сызбадағы график пен белгіленген нүктеге назар аудар.';
     } else {
       planes.stage3.setScene({ curves: [], points: [] });
       $('s3-canvas-note').textContent = 'Жауап берген соң график осы жазықтықта тексеріледі.';
@@ -595,24 +624,35 @@ export function initFunctionLabApp() {
     blitzPaused = false;
     $('btn-s3-pause').textContent = 'Пауза';
     $('btn-s3-pause').classList.remove('active');
+    $('btn-s3-pause').disabled = blitzNoTimer;
+    $('btn-s3-notimer').classList.toggle('active', blitzNoTimer);
+    $('btn-s3-notimer').textContent = blitzNoTimer ? 'Таймер қосу' : 'Таймерсіз';
     updateBlitzTimerUI();
 
     stopBlitzTimer();
-    blitzInterval = setInterval(() => {
-      if (blitzPaused || session.getProgressInfo().roundResolved) return;
-      blitzRemaining = Math.max(0, +(blitzRemaining - 0.2).toFixed(1));
-      updateBlitzTimerUI();
-      if (blitzRemaining <= 0) {
-        handleStage3Answer(-1);
-      }
-    }, 200);
+    if (!blitzNoTimer) {
+      blitzInterval = setInterval(() => {
+        if (blitzPaused || blitzNoTimer || session.getProgressInfo().roundResolved) return;
+        blitzRemaining = Math.max(0, +(blitzRemaining - 0.2).toFixed(1));
+        updateBlitzTimerUI();
+        if (blitzRemaining <= 0) {
+          handleStage3Answer(-1);
+        }
+      }, 200);
+    }
   }
 
   function updateBlitzTimerUI() {
+    const fill = $('s3-timer-fill');
+    if (blitzNoTimer) {
+      $('s3-timer-label').textContent = 'Еркін уақыт';
+      fill.style.width = '100%';
+      fill.classList.remove('urgent');
+      return;
+    }
     const secs = Math.ceil(blitzRemaining);
     $('s3-timer-label').textContent = blitzPaused ? 'Пауза' : `${secs} сек`;
     const pct = Math.max(0, (blitzRemaining / 20) * 100);
-    const fill = $('s3-timer-fill');
     fill.style.width = `${pct}%`;
     fill.classList.toggle('urgent', blitzRemaining <= 5);
   }
@@ -621,7 +661,8 @@ export function initFunctionLabApp() {
     if (!session || session.getProgressInfo().roundResolved) return;
     stopBlitzTimer();
     const round = session.getCurrentRound();
-    const res = session.submitStage3(chosenIdx, blitzRemaining);
+    const effectiveRemaining = blitzNoTimer ? 10 : blitzRemaining;
+    const res = session.submitStage3(chosenIdx, effectiveRemaining);
 
     $('s3-options').querySelectorAll('.blitz-opt-btn').forEach((btn, idx) => {
       btn.disabled = true;
@@ -629,9 +670,12 @@ export function initFunctionLabApp() {
       else if (idx === chosenIdx && !res.passed) btn.classList.add('wrong');
     });
 
+    const afterCurves = round.graphPreview && round.graphPreview.curves
+      ? round.graphPreview.curves
+      : [{ type: round.targetType, coeff: round.targetCoeff }];
     planes.stage3.setScene({
-      curves: [{ type: round.targetType, coeff: round.targetCoeff }],
-      points: round.graphPreview ? round.graphPreview.points : []
+      curves: afterCurves,
+      points: round.graphPreview ? (round.graphPreview.points || []) : []
     });
 
     if (res.passed) sound.success();
@@ -649,10 +693,32 @@ export function initFunctionLabApp() {
   }
 
   $('btn-s3-pause').addEventListener('click', () => {
-    if (!session || session.getProgressInfo().roundResolved) return;
+    if (!session || blitzNoTimer || session.getProgressInfo().roundResolved) return;
     blitzPaused = !blitzPaused;
     $('btn-s3-pause').textContent = blitzPaused ? 'Жалғастыру' : 'Пауза';
     $('btn-s3-pause').classList.toggle('active', blitzPaused);
+    updateBlitzTimerUI();
+  });
+
+  $('btn-s3-notimer').addEventListener('click', () => {
+    blitzNoTimer = !blitzNoTimer;
+    $('btn-s3-notimer').classList.toggle('active', blitzNoTimer);
+    $('btn-s3-notimer').textContent = blitzNoTimer ? 'Таймер қосу' : 'Таймерсіз';
+    $('btn-s3-pause').disabled = blitzNoTimer;
+    if (blitzNoTimer) {
+      stopBlitzTimer();
+      blitzPaused = false;
+      $('btn-s3-pause').textContent = 'Пауза';
+      $('btn-s3-pause').classList.remove('active');
+    } else if (session && !session.getProgressInfo().roundResolved && !screens.stage3.classList.contains('hidden')) {
+      stopBlitzTimer();
+      blitzInterval = setInterval(() => {
+        if (blitzPaused || blitzNoTimer || session.getProgressInfo().roundResolved) return;
+        blitzRemaining = Math.max(0, +(blitzRemaining - 0.2).toFixed(1));
+        updateBlitzTimerUI();
+        if (blitzRemaining <= 0) handleStage3Answer(-1);
+      }, 200);
+    }
     updateBlitzTimerUI();
   });
 
@@ -662,9 +728,11 @@ export function initFunctionLabApp() {
     loadActiveStageRound();
   });
 
-  // Keyboard shortcuts 1-4 for Stage 3
+  // Keyboard shortcuts 1-4 for Stage 3 (ignored when modal open or paused)
   window.addEventListener('keydown', (e) => {
     if (screens.stage3.classList.contains('hidden')) return;
+    if (!$('modal-cheatsheet').classList.contains('hidden')) return;
+    if (blitzPaused) return;
     if (!session || session.getProgressInfo().roundResolved) return;
     if (['1', '2', '3', '4'].includes(e.key)) {
       handleStage3Answer(Number(e.key) - 1);
@@ -672,7 +740,9 @@ export function initFunctionLabApp() {
   });
 
   // ================= SANDBOX (TEACHER LAB) =================
-  function renderSandbox() {
+  function initSandboxDOM() {
+    if (sandboxInitialized) return;
+    sandboxInitialized = true;
     const controlsBox = $('sandbox-controls');
     const types = ['ax2', 'ax3', 'inv'];
 
@@ -680,26 +750,21 @@ export function initFunctionLabApp() {
       const layer = sandboxLayers[t];
       const pool = COEFF_SETS[t];
       const idx = pool.indexOf(layer.coeff);
-      const props = getFunctionProperties(t, layer.coeff);
-      const param = t === 'inv' ? 'k' : 'a';
-
       return `
-        <div class="sandbox-layer-card">
+        <div class="sandbox-layer-card" data-sb-card="${t}">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
             <label style="display:flex; align-items:center; gap:0.5rem; font-weight:800;">
               <input type="checkbox" data-sb-toggle="${t}" ${layer.active ? 'checked' : ''} />
               <span>${layer.label}:</span>
-              <span class="formula-badge ${t}" style="padding:0.15rem 0.55rem;">${formatFormulaHTML(t, layer.coeff)}</span>
+              <span data-sb-formula="${t}" class="formula-badge ${t}" style="padding:0.15rem 0.55rem;"></span>
             </label>
-            <span style="font-size:0.82rem; color:var(--ink-muted); font-weight:600;">${props.quadrants}</span>
+            <span data-sb-quads="${t}" style="font-size:0.82rem; color:var(--ink-muted); font-weight:600;"></span>
           </div>
           <div class="stepper-row" style="margin-top:0.5rem;">
-            <span style="font-size:0.84rem; font-weight:700; min-width:3.8rem;">${param} = ${formatNumKz(layer.coeff)}</span>
-            <input type="range" class="coeff-slider" data-sb-slider="${t}" min="0" max="${pool.length - 1}" step="1" value="${idx}" ${layer.active ? '' : 'disabled'} />
+            <span data-sb-param="${t}" style="font-size:0.84rem; font-weight:700; min-width:3.8rem;"></span>
+            <input type="range" class="coeff-slider" data-sb-slider="${t}" min="0" max="${pool.length - 1}" step="1" value="${idx}" />
           </div>
-          <div style="font-size:0.81rem; color:var(--ink-muted); margin-top:0.3rem;">
-            ${props.symmetry} • ${props.monotonicity}
-          </div>
+          <div data-sb-props="${t}" style="font-size:0.81rem; color:var(--ink-muted); margin-top:0.3rem;"></div>
         </div>
       `;
     }).join('');
@@ -709,7 +774,7 @@ export function initFunctionLabApp() {
         const t = chk.dataset.sbToggle;
         sandboxLayers[t].active = chk.checked;
         sound.tick();
-        renderSandbox();
+        updateSandboxSceneAndTable();
       });
     });
 
@@ -717,16 +782,38 @@ export function initFunctionLabApp() {
       sl.addEventListener('input', () => {
         const t = sl.dataset.sbSlider;
         sandboxLayers[t].coeff = COEFF_SETS[t][Number(sl.value)];
-        renderSandbox();
+        updateSandboxSceneAndTable();
       });
     });
+  }
+
+  function updateSandboxSceneAndTable() {
+    const controlsBox = $('sandbox-controls');
+    const types = ['ax2', 'ax3', 'inv'];
+
+    for (const t of types) {
+      const layer = sandboxLayers[t];
+      const props = getFunctionProperties(t, layer.coeff);
+      const param = t === 'inv' ? 'k' : 'a';
+
+      const formulaEl = controlsBox.querySelector(`[data-sb-formula="${t}"]`);
+      const quadsEl = controlsBox.querySelector(`[data-sb-quads="${t}"]`);
+      const paramEl = controlsBox.querySelector(`[data-sb-param="${t}"]`);
+      const propsEl = controlsBox.querySelector(`[data-sb-props="${t}"]`);
+      const sliderEl = controlsBox.querySelector(`[data-sb-slider="${t}"]`);
+
+      if (formulaEl) formulaEl.innerHTML = formatFormulaHTML(t, layer.coeff);
+      if (quadsEl) quadsEl.textContent = props.quadrants;
+      if (paramEl) paramEl.textContent = `${param} = ${formatNumKz(layer.coeff)}`;
+      if (propsEl) propsEl.textContent = `${props.symmetry} • ${props.monotonicity}`;
+      if (sliderEl) sliderEl.disabled = !layer.active;
+    }
 
     const activeCurves = types
       .filter((t) => sandboxLayers[t].active)
       .map((t) => ({ type: t, coeff: sandboxLayers[t].coeff }));
     planes.sandbox.setScene({ curves: activeCurves, points: [] });
 
-    // Values table
     const xs = [-3, -2, -1, 0, 1, 2, 3];
     const headRow = `<tr><th>Функция \\ x</th>${xs.map((x) => `<th>${x}</th>`).join('')}</tr>`;
     const bodyRows = types

@@ -1,4 +1,4 @@
-import { formatFormulaHTML } from './math-engine.js';
+import { formatFormulaHTML, formatNumKz } from './math-engine.js';
 import {
   generateStage1Rounds,
   checkStage1Attempt,
@@ -133,7 +133,7 @@ export function createGameSession({
 
     recordOutcome(round.targetType, false, 0, {
       stage: 1,
-      titleHTML: `График мергені: нысана ${round.points.map((p) => `${p.label}(${p.x}; ${p.y})`).join(', ')}`,
+      titleHTML: `График мергені: нысана ${round.points.map((p) => `${p.label}(${formatNumKz(p.x)}; ${formatNumKz(p.y)})`).join(', ')}`,
       correctHTML: `Дұрыс функция: ${round.formulaHTML}`,
       explanationHTML: `Дұрыс жауап — ${round.formulaHTML}. ${check.explanationHTML}`
     });

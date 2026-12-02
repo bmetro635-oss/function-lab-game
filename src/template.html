@@ -144,7 +144,7 @@
           <div class="stepper-row">
             <button id="btn-s1-minus" class="step-btn" type="button" aria-label="Коэффициентті азайту">−</button>
             <input id="s1-slider" class="coeff-slider" type="range" min="0" max="7" step="1" value="5" aria-label="Коэффициент слайдері" />
-            <button id="btn-s1-plus" class="step-btn" type="button" aria-label="Коэффициентті көбейту">+</button>
+            <button id="btn-s1-plus" class="step-btn" type="button" aria-label="Коэффициентті арттыру">+</button>
           </div>
           <div id="s1-coeff-chips" class="coeff-chips"></div>
         </div>
@@ -197,11 +197,12 @@
 
       <div class="panel">
         <div class="timer-bar-row">
-          <strong id="s3-timer-label" style="min-width:3.8rem;">20 сек</strong>
+          <strong id="s3-timer-label" style="min-width:4.4rem;">20 сек</strong>
           <div class="timer-track">
             <div id="s3-timer-fill" class="timer-fill" style="width:100%;"></div>
           </div>
           <button id="btn-s3-pause" class="tool-btn" type="button">Пауза</button>
+          <button id="btn-s3-notimer" class="tool-btn" type="button" title="Таймерді барлық сұрақтарға өшіру немесе қосу">Таймерсіз</button>
         </div>
 
         <div id="s3-prompt" style="font-size:1.08rem; font-weight:600; line-height:1.45;"></div>
@@ -307,7 +308,7 @@
               <td><b>Өсу және кемуі</b></td>
               <td><i>a</i> &gt; 0: <i>x</i> ≤ 0 кемиді, <i>x</i> ≥ 0 өседі<br/><i>a</i> &lt; 0: <i>x</i> ≤ 0 өседі, <i>x</i> ≥ 0 кемиді</td>
               <td><i>a</i> &gt; 0: барлық <i>x</i>-те өседі<br/><i>a</i> &lt; 0: барлық <i>x</i>-те кемиді</td>
-              <td><i>k</i> &gt; 0: <i>x</i> &lt; 0 және <i>x</i> &gt; 0 әр бөлігінде кемиді<br/><i>k</i> &gt; 0 емес (<i>k</i> &lt; 0): әр бөлігінде өседі</td>
+              <td><i>k</i> &gt; 0: <i>x</i> &lt; 0 және <i>x</i> &gt; 0 әр бөлігінде кемиді<br/><i>k</i> &lt; 0: <i>x</i> &lt; 0 және <i>x</i> &gt; 0 әр бөлігінде өседі</td>
             </tr>
           </tbody>
         </table>

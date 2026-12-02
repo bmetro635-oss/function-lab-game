@@ -25,6 +25,19 @@ function formatPoint(label, x, y) {
   return `${label}(${formatNumKz(x)}; ${formatNumKz(y)})`;
 }
 
+export function pickInBoundsProofPoint(type, coeff) {
+  const candidateXs = type === 'inv'
+    ? [2, 3, 4, -2, -3, -4, 1, -1]
+    : [2, 1, -1, -2];
+  for (const x of candidateXs) {
+    const y = evalFunc(type, coeff, x);
+    if (y !== null && Math.abs(x) <= 8 && Math.abs(y) <= 8 && Number.isInteger(y * 2)) {
+      return { label: 'A', x, y };
+    }
+  }
+  return { label: 'A', x: 1, y: evalFunc(type, coeff, 1) || 1 };
+}
+
 function buildStage1TargetPoints(type, coeff) {
   if (type === 'ax2') {
     const absA = Math.abs(coeff);
@@ -32,7 +45,7 @@ function buildStage1TargetPoints(type, coeff) {
     if (absA === 3) xs = [-1, 1];
     else if (absA === 2) xs = [-2, 1, 2];
     else if (absA === 1) xs = [-2, 1, 2];
-    else xs = [-4, -2, 2]; // |a| === 0.5
+    else xs = [-4, -2, 2];
     const labels = ['A', 'B', 'C'];
     return xs.map((x, idx) => ({
       label: labels[idx],
@@ -42,8 +55,7 @@ function buildStage1TargetPoints(type, coeff) {
   }
 
   if (type === 'ax3') {
-    const absA = Math.abs(coeff);
-    const xs = absA === 1 ? [-2, 1, 2] : [-2, 1, 2];
+    const xs = [-2, 1, 2];
     const labels = ['A', 'B', 'C'];
     return xs.map((x, idx) => ({
       label: labels[idx],
@@ -211,6 +223,7 @@ function buildPassportRound(type, coeff, rng) {
     targetType: type,
     targetCoeff: coeff,
     showGraph: rng() < 0.5,
+    proofPoint: pickInBoundsProofPoint(type, coeff),
     formulaHTML: formatFormulaHTML(type, coeff),
     formulaText: formatFormulaText(type, coeff),
     fields,
@@ -218,12 +231,15 @@ function buildPassportRound(type, coeff, rng) {
   };
 }
 
+function escapeLtGt(s) {
+  return String(s).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function buildFindLieRound(type, coeff, rng) {
   const props = getFunctionProperties(type, coeff);
-  const sampleX = type === 'inv'
-    ? pick([2, -2, 1, -1].filter((x) => Number.isInteger(coeff / x)), rng) || 2
-    : pick([-2, 2, -1], rng);
-  const sampleY = evalFunc(type, coeff, sampleX);
+  const proofPt = pickInBoundsProofPoint(type, coeff);
+  const sampleX = proofPt.x;
+  const sampleY = proofPt.y;
 
   const trueStatements = [
     `Графигі — ${props.graphName.toLowerCase()}, ${props.quadrants}те орналасады.`,
@@ -242,11 +258,10 @@ function buildFindLieRound(type, coeff, rng) {
         : 'I және III ширек';
 
   const wrongY = sampleY === 0 ? 4 : -sampleY;
-  // Make sure wrongY is actually false! (For ax2, -sampleY has opposite sign so since sampleY != 0 it's strictly false! For ax3/inv, at same sampleX, -sampleY != sampleY since sampleY != 0!)
   const lieCandidates = [
     {
       text: `Графигі ${wrongQuad}те орналасады.`,
-      reason: `Коэффициент ${formatNumKz(coeff)} ${coeff > 0 ? '> 0' : '< 0'} болғандықтан, график ${props.quadrants}те орналасады.`
+      reason: `Коэффициент ${formatNumKz(coeff)} ${coeff > 0 ? '&gt; 0' : '&lt; 0'} болғандықтан, график ${props.quadrants}те орналасады.`
     },
     {
       text: `M(${formatNumKz(sampleX)}; ${formatNumKz(wrongY)}) нүктесі осы функцияның графигіне тиісті.`,
@@ -262,12 +277,12 @@ function buildFindLieRound(type, coeff, rng) {
   } else if (type === 'ax2') {
     lieCandidates.push({
       text: coeff > 0 ? 'Парабола тармақтары төмен бағытталған.' : 'Парабола тармақтары жоғары бағытталған.',
-      reason: `a = ${formatNumKz(coeff)} ${coeff > 0 ? '> 0 болғандықтан тармақтары жоғары' : '< 0 болғандықтан тармақтары төмен'} бағытталады.`
+      reason: `a = ${formatNumKz(coeff)} ${coeff > 0 ? '&gt; 0 болғандықтан тармақтары жоғары' : '&lt; 0 болғандықтан тармақтары төмен'} бағытталады.`
     });
   } else if (type === 'ax3') {
     lieCandidates.push({
       text: coeff > 0 ? 'Функция барлық x мәндерінде кемиді.' : 'Функция барлық x мәндерінде өседі.',
-      reason: `a = ${formatNumKz(coeff)} ${coeff > 0 ? '> 0 болғандықтан кубтық парабола барлық x мәндерінде өседі.' : '< 0 болғандықтан барлық x мәндерінде кемиді.'}`
+      reason: `a = ${formatNumKz(coeff)} ${coeff > 0 ? '&gt; 0 болғандықтан кубтық парабола барлық x мәндерінде өседі.' : '&lt; 0 болғандықтан барлық x мәндерінде кемиді.'}`
     });
   }
 
@@ -288,10 +303,11 @@ function buildFindLieRound(type, coeff, rng) {
     targetType: type,
     targetCoeff: coeff,
     showGraph: false,
+    proofPoint: proofPt,
     formulaHTML: formatFormulaHTML(type, coeff),
     formulaText: formatFormulaText(type, coeff),
     statements,
-    explanationHTML: `Жалған тұжырым: «${chosenLie.text}». ${chosenLie.reason}`
+    explanationHTML: `Жалған тұжырым: «${escapeLtGt(chosenLie.text)}». ${chosenLie.reason}`
   };
 }
 
@@ -307,13 +323,14 @@ export function generateStage2Rounds(count = 6, rng = Math.random) {
   return shuffle(rounds, rng);
 }
 
-function makeUniqueNumericOptions(correctVal, candidatePool, formatFn, rng) {
+function makeUniqueNumericOptions(correctVal, candidatePool, formatFn, rng, allowZero = true) {
   const set = new Map();
   const corrLabel = formatFn(correctVal);
   set.set(corrLabel, { label: corrLabel, value: correctVal, isCorrect: true });
 
   for (const c of shuffle(candidatePool, rng)) {
     if (set.size >= 4) break;
+    if (!allowZero && Math.abs(c) < 1e-9) continue;
     const lbl = formatFn(c);
     if (!set.has(lbl)) {
       set.set(lbl, { label: lbl, value: c, isCorrect: false });
@@ -322,8 +339,10 @@ function makeUniqueNumericOptions(correctVal, candidatePool, formatFn, rng) {
   let fallback = 1;
   while (set.size < 4) {
     const v = correctVal + fallback;
-    const lbl = formatFn(v);
-    if (!set.has(lbl)) set.set(lbl, { label: lbl, value: v, isCorrect: false });
+    if (allowZero || Math.abs(v) > 1e-9) {
+      const lbl = formatFn(v);
+      if (!set.has(lbl)) set.set(lbl, { label: lbl, value: v, isCorrect: false });
+    }
     fallback = fallback > 0 ? -fallback : -fallback + 1;
   }
 
@@ -352,19 +371,22 @@ function buildBlitzFindCoeff(type, rng) {
   const distractors = [
     -coeff,
     coeff * 2,
+    -coeff * 2,
+    coeff * 3,
     y / x,
     -y / x,
     x * y,
     -x * y,
     coeff + 1,
     coeff - 2
-  ].filter((n) => Number.isFinite(n) && n !== 0 && Math.abs(Math.round(n * 2) - n * 2) < 1e-6);
+  ].filter((n) => Number.isFinite(n) && Math.abs(n) > 1e-9 && Math.abs(Math.round(n * 2) - n * 2) < 1e-6);
 
   const { options, correctIndex } = makeUniqueNumericOptions(
     coeff,
     distractors,
     (v) => `${paramName} = ${formatNumKz(v)}`,
-    rng
+    rng,
+    false
   );
 
   let stepCalc = '';
@@ -401,14 +423,17 @@ function buildBlitzPointMembership(type, rng) {
   const y = evalFunc(type, coeff, x);
   const correctPt = `(${formatNumKz(x)}; ${formatNumKz(y)})`;
 
-  const wrongPts = [
+  const rawCandidates = [
     `(${formatNumKz(x)}; ${formatNumKz(-y)})`,
     `(${formatNumKz(-x)}; ${formatNumKz(type === 'ax2' ? -y : y)})`,
     `(${formatNumKz(x)}; ${formatNumKz(y + (y >= 0 ? 2 : -2))})`,
     `(${formatNumKz(y)}; ${formatNumKz(x === y ? x + 1 : x)})`,
-    `(0; ${formatNumKz(coeff)})`
-  ].filter((lbl) => {
-    // Verify none of the distractors accidentally lie on the curve!
+    `(0; ${formatNumKz(coeff)})`,
+    `(${formatNumKz(-x)}; ${formatNumKz(y + 3)})`
+  ];
+
+  const uniqueWrongPts = [...new Set(rawCandidates)].filter((lbl) => {
+    if (lbl === correctPt) return false;
     const m = lbl.match(/^\(([^;]+);\s*([^)]+)\)$/);
     if (!m) return false;
     const px = Number(m[1].replace(',', '.'));
@@ -417,16 +442,32 @@ function buildBlitzPointMembership(type, rng) {
     return actual === null || Math.abs(actual - py) > 1e-6;
   });
 
+  const usedCoords = new Set([correctPt]);
+  const pickedWrongs = [];
+  for (const w of shuffle(uniqueWrongPts, rng)) {
+    if (pickedWrongs.length >= 3) break;
+    if (!usedCoords.has(w)) {
+      usedCoords.add(w);
+      pickedWrongs.push(w);
+    }
+  }
+
+  let step = 1;
+  while (pickedWrongs.length < 3) {
+    const extraY = y + step * 3 + 1;
+    const coord = `(${formatNumKz(x)}; ${formatNumKz(extraY)})`;
+    if (!usedCoords.has(coord)) {
+      usedCoords.add(coord);
+      pickedWrongs.push(coord);
+    }
+    step++;
+  }
+
   const labels = ['A', 'B', 'C', 'D'];
   const rawChoices = shuffle([
     { coord: correctPt, isCorrect: true },
-    ...shuffle(wrongPts, rng).slice(0, 3).map((coord) => ({ coord, isCorrect: false }))
+    ...pickedWrongs.map((coord) => ({ coord, isCorrect: false }))
   ], rng);
-
-  while (rawChoices.length < 4) {
-    const extraY = y + rawChoices.length * 3 + 1;
-    rawChoices.push({ coord: `(${formatNumKz(x)}; ${formatNumKz(extraY)})`, isCorrect: false });
-  }
 
   const options = rawChoices.map((item, idx) => ({
     label: `${labels[idx]}${item.coord}`,
@@ -443,7 +484,7 @@ function buildBlitzPointMembership(type, rng) {
     promptHTML: `Қай нүкте ${formatFormulaHTML(type, coeff)} функциясының графигіне <b>тиісті</b>?`,
     options,
     correctIndex,
-    explanationHTML: `Тексеру: <i>x</i> = ${formatNumKz(x)} болғанда <i>y</i> = ${formatNumKz(y)} шығады, демек <b>${options[correctIndex].label}</b> графигінде жатыр.`
+    explanationHTML: `Тексеру: <i>x</i> = ${formatNumKz(x)} болғанда <i>y</i> = ${formatNumKz(y)} шығады, демек <b>${options[correctIndex].label}</b> нүктесі графикте жатыр.`
   };
 }
 
@@ -476,7 +517,8 @@ function buildBlitzTableValue(type, rng) {
     ansY,
     distractors,
     (v) => `y = ${formatNumKz(v)}`,
-    rng
+    rng,
+    true
   );
 
   return {
@@ -492,13 +534,23 @@ function buildBlitzTableValue(type, rng) {
   };
 }
 
+function snapValidStage1Coeff(c, targetType) {
+  const pool = STAGE1_COEFF_SETS[targetType];
+  const signed = pool.filter((v) => Math.sign(v) === Math.sign(c));
+  return signed[0] || pool[0];
+}
+
 function buildBlitzGraphRead(type, rng) {
   const coeff = pick(STAGE1_COEFF_SETS[type], rng);
+  const altSameType = STAGE1_COEFF_SETS[type].find((v) => v !== coeff && Math.sign(v) === Math.sign(coeff)) || -coeff;
+  const altType1 = type === 'ax2' ? 'ax3' : 'ax2';
+  const altType2 = type === 'inv' ? 'ax3' : 'inv';
+
   const wrongPool = [
     { type, coeff: -coeff },
-    { type: type === 'ax2' ? 'ax3' : 'ax2', coeff: snapNonZero(coeff, type === 'ax2' ? 'ax3' : 'ax2') },
-    { type: type === 'inv' ? 'ax3' : 'inv', coeff: coeff > 0 ? 4 : -4 },
-    { type, coeff: coeff > 0 ? (Math.abs(coeff) === 2 ? 0.5 : 2) : (Math.abs(coeff) === 2 ? -0.5 : -2) }
+    { type: altType1, coeff: snapValidStage1Coeff(coeff, altType1) },
+    { type: altType2, coeff: snapValidStage1Coeff(coeff, altType2) },
+    { type, coeff: altSameType }
   ];
 
   const map = new Map();
@@ -532,8 +584,7 @@ function buildBlitzGraphRead(type, rng) {
     targetType: type,
     targetCoeff: coeff,
     graphPreview: {
-      type,
-      coeff,
+      curves: [{ type, coeff }],
       points: [highlightPt]
     },
     promptHTML: `Сызбадағы график (<b>${formatPoint('A', highlightPt.x, highlightPt.y)}</b> нүктесі арқылы өтеді) қай формулаға сәйкес келеді?`,
@@ -543,25 +594,84 @@ function buildBlitzGraphRead(type, rng) {
   };
 }
 
-function snapNonZero(c, targetType) {
-  const pool = STAGE1_COEFF_SETS[targetType];
-  const signed = pool.filter((v) => Math.sign(v) === Math.sign(c));
-  return signed[0] || pool[0];
+function buildBlitzCompareCurves(type, rng) {
+  // Pick two distinct magnitudes of the same sign so students compare steepness/distance from axes!
+  const sign = rng() < 0.5 ? 1 : -1;
+  let pair;
+  if (type === 'ax2') {
+    pair = sign > 0 ? [2, 0.5] : [-2, -0.5];
+  } else if (type === 'ax3') {
+    pair = sign > 0 ? [1, 0.5] : [-1, -0.5];
+  } else {
+    pair = sign > 0 ? [8, 2] : [-8, -2];
+  }
+
+  const askFirstLarger = rng() < 0.5;
+  const c1 = askFirstLarger ? pair[0] : pair[1];
+  const c2 = askFirstLarger ? pair[1] : pair[0];
+
+  const altType = type === 'ax2' ? 'ax3' : 'ax2';
+  const candidateFormulas = [
+    { type, coeff: c1, isCorrect: true },
+    { type, coeff: c2, isCorrect: false },
+    { type, coeff: -c1, isCorrect: false },
+    { type: altType, coeff: snapValidStage1Coeff(c1, altType), isCorrect: false }
+  ];
+
+  const options = shuffle(candidateFormulas.map((item) => ({
+    label: formatFormulaText(item.type, item.coeff),
+    labelHTML: formatFormulaHTML(item.type, item.coeff),
+    isCorrect: item.isCorrect
+  })), rng);
+  const correctIndex = options.findIndex((o) => o.isCorrect);
+
+  let compareRule = '';
+  if (type === 'inv') {
+    compareRule = Math.abs(c1) > Math.abs(c2)
+      ? `|<i>k</i>| үлкен болған сайын гипербола тармақтары (0; 0) нүктесінен алысырақ орналасады (|${formatNumKz(c1)}| &gt; |${formatNumKz(c2)}|)`
+      : `|<i>k</i>| кіші болған сайын гипербола тармақтары координаталар басына жақынырақ жатады (|${formatNumKz(c1)}| &lt; |${formatNumKz(c2)}|)`;
+  } else {
+    compareRule = Math.abs(c1) > Math.abs(c2)
+      ? `|<i>a</i>| үлкен болған сайын график <i>Oy</i> осіне жақынырақ (тік) орналасады (|${formatNumKz(c1)}| &gt; |${formatNumKz(c2)}|)`
+      : `|<i>a</i>| кіші болған сайын график <i>Oy</i> осінен алшақтау (кеңірек) орналасады (|${formatNumKz(c1)}| &lt; |${formatNumKz(c2)}|)`;
+  }
+
+  return {
+    stage: 3,
+    subType: 'compare_curves',
+    targetType: type,
+    targetCoeff: c1,
+    graphPreview: {
+      curves: [
+        { type, coeff: c1, color: '#2563EB', curveTag: '①' },
+        { type, coeff: c2, color: '#D97706', dashed: true, curveTag: '②' }
+      ],
+      points: []
+    },
+    promptHTML: `Сызбада екі функция графигі салынған: тұтас көк сызық — <b>①</b> және үзік сары сызық — <b>②</b> (${formatFormulaHTML(type, c2)}). Коэффициенттерін салыстырып, <b>①-графиктің</b> формуласын тап:`,
+    options,
+    correctIndex,
+    explanationHTML: `${compareRule}, сондықтан ①-график — <b>${formatFormulaHTML(type, c1)}</b>.`
+  };
 }
 
 export function generateStage3Rounds(teamCount = 1, rng = Math.random) {
   const total = teamCount === 2 ? 6 : teamCount === 3 ? 9 : 8;
+  // 5 builders and 3 types: since gcd(5, 3) = 1, stepping (i + bOffset) % 5 and (i + tOffset) % 3 visits every (builder, type) pair evenly!
   const builders = [
     buildBlitzFindCoeff,
     buildBlitzPointMembership,
     buildBlitzTableValue,
-    buildBlitzGraphRead
+    buildBlitzGraphRead,
+    buildBlitzCompareCurves
   ];
   const types = ['ax2', 'ax3', 'inv'];
+  const bOffset = Math.floor(rng() * builders.length);
+  const tOffset = Math.floor(rng() * types.length);
   const rounds = [];
   for (let i = 0; i < total; i++) {
-    const fn = builders[i % builders.length];
-    const t = types[(i + Math.floor(i / 3)) % 3];
+    const fn = builders[(i + bOffset) % builders.length];
+    const t = types[(i + tOffset) % types.length];
     rounds.push(fn(t, rng));
   }
   return shuffle(rounds, rng);

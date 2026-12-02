@@ -18,13 +18,13 @@ html {
   --ink-muted: #475569;
   --line: #CBD5E1;
   --line-strong: #94A3B8;
-  --blue-ax2: #2563EB;
+  --blue-ax2: #1D4ED8;
   --blue-soft: #DBEAFE;
-  --violet-ax3: #7C3AED;
+  --violet-ax3: #6D28D9;
   --violet-soft: #EDE9FE;
-  --teal-inv: #0D9488;
+  --teal-inv: #0F766E;
   --teal-soft: #CCFBF1;
-  --amber: #D97706;
+  --amber: #B45309;
   --amber-soft: #FEF3C7;
   --ok: #15803D;
   --ok-soft: #DCFCE7;
@@ -957,7 +957,7 @@ html.dark .primary-btn {
           <div class="stepper-row">
             <button id="btn-s1-minus" class="step-btn" type="button" aria-label="Коэффициентті азайту">−</button>
             <input id="s1-slider" class="coeff-slider" type="range" min="0" max="7" step="1" value="5" aria-label="Коэффициент слайдері" />
-            <button id="btn-s1-plus" class="step-btn" type="button" aria-label="Коэффициентті көбейту">+</button>
+            <button id="btn-s1-plus" class="step-btn" type="button" aria-label="Коэффициентті арттыру">+</button>
           </div>
           <div id="s1-coeff-chips" class="coeff-chips"></div>
         </div>
@@ -1010,11 +1010,12 @@ html.dark .primary-btn {
 
       <div class="panel">
         <div class="timer-bar-row">
-          <strong id="s3-timer-label" style="min-width:3.8rem;">20 сек</strong>
+          <strong id="s3-timer-label" style="min-width:4.4rem;">20 сек</strong>
           <div class="timer-track">
             <div id="s3-timer-fill" class="timer-fill" style="width:100%;"></div>
           </div>
           <button id="btn-s3-pause" class="tool-btn" type="button">Пауза</button>
+          <button id="btn-s3-notimer" class="tool-btn" type="button" title="Таймерді барлық сұрақтарға өшіру немесе қосу">Таймерсіз</button>
         </div>
 
         <div id="s3-prompt" style="font-size:1.08rem; font-weight:600; line-height:1.45;"></div>
@@ -1120,7 +1121,7 @@ html.dark .primary-btn {
               <td><b>Өсу және кемуі</b></td>
               <td><i>a</i> &gt; 0: <i>x</i> ≤ 0 кемиді, <i>x</i> ≥ 0 өседі<br/><i>a</i> &lt; 0: <i>x</i> ≤ 0 өседі, <i>x</i> ≥ 0 кемиді</td>
               <td><i>a</i> &gt; 0: барлық <i>x</i>-те өседі<br/><i>a</i> &lt; 0: барлық <i>x</i>-те кемиді</td>
-              <td><i>k</i> &gt; 0: <i>x</i> &lt; 0 және <i>x</i> &gt; 0 әр бөлігінде кемиді<br/><i>k</i> &gt; 0 емес (<i>k</i> &lt; 0): әр бөлігінде өседі</td>
+              <td><i>k</i> &gt; 0: <i>x</i> &lt; 0 және <i>x</i> &gt; 0 әр бөлігінде кемиді<br/><i>k</i> &lt; 0: <i>x</i> &lt; 0 және <i>x</i> &gt; 0 әр бөлігінде өседі</td>
             </tr>
           </tbody>
         </table>
@@ -1332,6 +1333,18 @@ function shuffle(arr, rng = Math.random) {
 function formatPoint(label, x, y) {
   return `${label}(${formatNumKz(x)}; ${formatNumKz(y)})`;
 }
+function pickInBoundsProofPoint(type, coeff) {
+  const candidateXs = type === 'inv'
+    ? [2, 3, 4, -2, -3, -4, 1, -1]
+    : [2, 1, -1, -2];
+  for (const x of candidateXs) {
+    const y = evalFunc(type, coeff, x);
+    if (y !== null && Math.abs(x) <= 8 && Math.abs(y) <= 8 && Number.isInteger(y * 2)) {
+      return { label: 'A', x, y };
+    }
+  }
+  return { label: 'A', x: 1, y: evalFunc(type, coeff, 1) || 1 };
+}
 
 function buildStage1TargetPoints(type, coeff) {
   if (type === 'ax2') {
@@ -1340,7 +1353,7 @@ function buildStage1TargetPoints(type, coeff) {
     if (absA === 3) xs = [-1, 1];
     else if (absA === 2) xs = [-2, 1, 2];
     else if (absA === 1) xs = [-2, 1, 2];
-    else xs = [-4, -2, 2]; // |a| === 0.5
+    else xs = [-4, -2, 2];
     const labels = ['A', 'B', 'C'];
     return xs.map((x, idx) => ({
       label: labels[idx],
@@ -1350,8 +1363,7 @@ function buildStage1TargetPoints(type, coeff) {
   }
 
   if (type === 'ax3') {
-    const absA = Math.abs(coeff);
-    const xs = absA === 1 ? [-2, 1, 2] : [-2, 1, 2];
+    const xs = [-2, 1, 2];
     const labels = ['A', 'B', 'C'];
     return xs.map((x, idx) => ({
       label: labels[idx],
@@ -1517,6 +1529,7 @@ function buildPassportRound(type, coeff, rng) {
     targetType: type,
     targetCoeff: coeff,
     showGraph: rng() < 0.5,
+    proofPoint: pickInBoundsProofPoint(type, coeff),
     formulaHTML: formatFormulaHTML(type, coeff),
     formulaText: formatFormulaText(type, coeff),
     fields,
@@ -1524,12 +1537,15 @@ function buildPassportRound(type, coeff, rng) {
   };
 }
 
+function escapeLtGt(s) {
+  return String(s).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function buildFindLieRound(type, coeff, rng) {
   const props = getFunctionProperties(type, coeff);
-  const sampleX = type === 'inv'
-    ? pick([2, -2, 1, -1].filter((x) => Number.isInteger(coeff / x)), rng) || 2
-    : pick([-2, 2, -1], rng);
-  const sampleY = evalFunc(type, coeff, sampleX);
+  const proofPt = pickInBoundsProofPoint(type, coeff);
+  const sampleX = proofPt.x;
+  const sampleY = proofPt.y;
 
   const trueStatements = [
     `Графигі — ${props.graphName.toLowerCase()}, ${props.quadrants}те орналасады.`,
@@ -1548,11 +1564,10 @@ function buildFindLieRound(type, coeff, rng) {
         : 'I және III ширек';
 
   const wrongY = sampleY === 0 ? 4 : -sampleY;
-  // Make sure wrongY is actually false! (For ax2, -sampleY has opposite sign so since sampleY != 0 it's strictly false! For ax3/inv, at same sampleX, -sampleY != sampleY since sampleY != 0!)
   const lieCandidates = [
     {
       text: `Графигі ${wrongQuad}те орналасады.`,
-      reason: `Коэффициент ${formatNumKz(coeff)} ${coeff > 0 ? '> 0' : '< 0'} болғандықтан, график ${props.quadrants}те орналасады.`
+      reason: `Коэффициент ${formatNumKz(coeff)} ${coeff > 0 ? '&gt; 0' : '&lt; 0'} болғандықтан, график ${props.quadrants}те орналасады.`
     },
     {
       text: `M(${formatNumKz(sampleX)}; ${formatNumKz(wrongY)}) нүктесі осы функцияның графигіне тиісті.`,
@@ -1568,12 +1583,12 @@ function buildFindLieRound(type, coeff, rng) {
   } else if (type === 'ax2') {
     lieCandidates.push({
       text: coeff > 0 ? 'Парабола тармақтары төмен бағытталған.' : 'Парабола тармақтары жоғары бағытталған.',
-      reason: `a = ${formatNumKz(coeff)} ${coeff > 0 ? '> 0 болғандықтан тармақтары жоғары' : '< 0 болғандықтан тармақтары төмен'} бағытталады.`
+      reason: `a = ${formatNumKz(coeff)} ${coeff > 0 ? '&gt; 0 болғандықтан тармақтары жоғары' : '&lt; 0 болғандықтан тармақтары төмен'} бағытталады.`
     });
   } else if (type === 'ax3') {
     lieCandidates.push({
       text: coeff > 0 ? 'Функция барлық x мәндерінде кемиді.' : 'Функция барлық x мәндерінде өседі.',
-      reason: `a = ${formatNumKz(coeff)} ${coeff > 0 ? '> 0 болғандықтан кубтық парабола барлық x мәндерінде өседі.' : '< 0 болғандықтан барлық x мәндерінде кемиді.'}`
+      reason: `a = ${formatNumKz(coeff)} ${coeff > 0 ? '&gt; 0 болғандықтан кубтық парабола барлық x мәндерінде өседі.' : '&lt; 0 болғандықтан барлық x мәндерінде кемиді.'}`
     });
   }
 
@@ -1594,10 +1609,11 @@ function buildFindLieRound(type, coeff, rng) {
     targetType: type,
     targetCoeff: coeff,
     showGraph: false,
+    proofPoint: proofPt,
     formulaHTML: formatFormulaHTML(type, coeff),
     formulaText: formatFormulaText(type, coeff),
     statements,
-    explanationHTML: `Жалған тұжырым: «${chosenLie.text}». ${chosenLie.reason}`
+    explanationHTML: `Жалған тұжырым: «${escapeLtGt(chosenLie.text)}». ${chosenLie.reason}`
   };
 }
 function generateStage2Rounds(count = 6, rng = Math.random) {
@@ -1612,13 +1628,14 @@ function generateStage2Rounds(count = 6, rng = Math.random) {
   return shuffle(rounds, rng);
 }
 
-function makeUniqueNumericOptions(correctVal, candidatePool, formatFn, rng) {
+function makeUniqueNumericOptions(correctVal, candidatePool, formatFn, rng, allowZero = true) {
   const set = new Map();
   const corrLabel = formatFn(correctVal);
   set.set(corrLabel, { label: corrLabel, value: correctVal, isCorrect: true });
 
   for (const c of shuffle(candidatePool, rng)) {
     if (set.size >= 4) break;
+    if (!allowZero && Math.abs(c) < 1e-9) continue;
     const lbl = formatFn(c);
     if (!set.has(lbl)) {
       set.set(lbl, { label: lbl, value: c, isCorrect: false });
@@ -1627,8 +1644,10 @@ function makeUniqueNumericOptions(correctVal, candidatePool, formatFn, rng) {
   let fallback = 1;
   while (set.size < 4) {
     const v = correctVal + fallback;
-    const lbl = formatFn(v);
-    if (!set.has(lbl)) set.set(lbl, { label: lbl, value: v, isCorrect: false });
+    if (allowZero || Math.abs(v) > 1e-9) {
+      const lbl = formatFn(v);
+      if (!set.has(lbl)) set.set(lbl, { label: lbl, value: v, isCorrect: false });
+    }
     fallback = fallback > 0 ? -fallback : -fallback + 1;
   }
 
@@ -1657,19 +1676,22 @@ function buildBlitzFindCoeff(type, rng) {
   const distractors = [
     -coeff,
     coeff * 2,
+    -coeff * 2,
+    coeff * 3,
     y / x,
     -y / x,
     x * y,
     -x * y,
     coeff + 1,
     coeff - 2
-  ].filter((n) => Number.isFinite(n) && n !== 0 && Math.abs(Math.round(n * 2) - n * 2) < 1e-6);
+  ].filter((n) => Number.isFinite(n) && Math.abs(n) > 1e-9 && Math.abs(Math.round(n * 2) - n * 2) < 1e-6);
 
   const { options, correctIndex } = makeUniqueNumericOptions(
     coeff,
     distractors,
     (v) => `${paramName} = ${formatNumKz(v)}`,
-    rng
+    rng,
+    false
   );
 
   let stepCalc = '';
@@ -1706,14 +1728,17 @@ function buildBlitzPointMembership(type, rng) {
   const y = evalFunc(type, coeff, x);
   const correctPt = `(${formatNumKz(x)}; ${formatNumKz(y)})`;
 
-  const wrongPts = [
+  const rawCandidates = [
     `(${formatNumKz(x)}; ${formatNumKz(-y)})`,
     `(${formatNumKz(-x)}; ${formatNumKz(type === 'ax2' ? -y : y)})`,
     `(${formatNumKz(x)}; ${formatNumKz(y + (y >= 0 ? 2 : -2))})`,
     `(${formatNumKz(y)}; ${formatNumKz(x === y ? x + 1 : x)})`,
-    `(0; ${formatNumKz(coeff)})`
-  ].filter((lbl) => {
-    // Verify none of the distractors accidentally lie on the curve!
+    `(0; ${formatNumKz(coeff)})`,
+    `(${formatNumKz(-x)}; ${formatNumKz(y + 3)})`
+  ];
+
+  const uniqueWrongPts = [...new Set(rawCandidates)].filter((lbl) => {
+    if (lbl === correctPt) return false;
     const m = lbl.match(/^\(([^;]+);\s*([^)]+)\)$/);
     if (!m) return false;
     const px = Number(m[1].replace(',', '.'));
@@ -1722,16 +1747,32 @@ function buildBlitzPointMembership(type, rng) {
     return actual === null || Math.abs(actual - py) > 1e-6;
   });
 
+  const usedCoords = new Set([correctPt]);
+  const pickedWrongs = [];
+  for (const w of shuffle(uniqueWrongPts, rng)) {
+    if (pickedWrongs.length >= 3) break;
+    if (!usedCoords.has(w)) {
+      usedCoords.add(w);
+      pickedWrongs.push(w);
+    }
+  }
+
+  let step = 1;
+  while (pickedWrongs.length < 3) {
+    const extraY = y + step * 3 + 1;
+    const coord = `(${formatNumKz(x)}; ${formatNumKz(extraY)})`;
+    if (!usedCoords.has(coord)) {
+      usedCoords.add(coord);
+      pickedWrongs.push(coord);
+    }
+    step++;
+  }
+
   const labels = ['A', 'B', 'C', 'D'];
   const rawChoices = shuffle([
     { coord: correctPt, isCorrect: true },
-    ...shuffle(wrongPts, rng).slice(0, 3).map((coord) => ({ coord, isCorrect: false }))
+    ...pickedWrongs.map((coord) => ({ coord, isCorrect: false }))
   ], rng);
-
-  while (rawChoices.length < 4) {
-    const extraY = y + rawChoices.length * 3 + 1;
-    rawChoices.push({ coord: `(${formatNumKz(x)}; ${formatNumKz(extraY)})`, isCorrect: false });
-  }
 
   const options = rawChoices.map((item, idx) => ({
     label: `${labels[idx]}${item.coord}`,
@@ -1748,7 +1789,7 @@ function buildBlitzPointMembership(type, rng) {
     promptHTML: `Қай нүкте ${formatFormulaHTML(type, coeff)} функциясының графигіне <b>тиісті</b>?`,
     options,
     correctIndex,
-    explanationHTML: `Тексеру: <i>x</i> = ${formatNumKz(x)} болғанда <i>y</i> = ${formatNumKz(y)} шығады, демек <b>${options[correctIndex].label}</b> графигінде жатыр.`
+    explanationHTML: `Тексеру: <i>x</i> = ${formatNumKz(x)} болғанда <i>y</i> = ${formatNumKz(y)} шығады, демек <b>${options[correctIndex].label}</b> нүктесі графикте жатыр.`
   };
 }
 
@@ -1781,7 +1822,8 @@ function buildBlitzTableValue(type, rng) {
     ansY,
     distractors,
     (v) => `y = ${formatNumKz(v)}`,
-    rng
+    rng,
+    true
   );
 
   return {
@@ -1797,13 +1839,23 @@ function buildBlitzTableValue(type, rng) {
   };
 }
 
+function snapValidStage1Coeff(c, targetType) {
+  const pool = STAGE1_COEFF_SETS[targetType];
+  const signed = pool.filter((v) => Math.sign(v) === Math.sign(c));
+  return signed[0] || pool[0];
+}
+
 function buildBlitzGraphRead(type, rng) {
   const coeff = pick(STAGE1_COEFF_SETS[type], rng);
+  const altSameType = STAGE1_COEFF_SETS[type].find((v) => v !== coeff && Math.sign(v) === Math.sign(coeff)) || -coeff;
+  const altType1 = type === 'ax2' ? 'ax3' : 'ax2';
+  const altType2 = type === 'inv' ? 'ax3' : 'inv';
+
   const wrongPool = [
     { type, coeff: -coeff },
-    { type: type === 'ax2' ? 'ax3' : 'ax2', coeff: snapNonZero(coeff, type === 'ax2' ? 'ax3' : 'ax2') },
-    { type: type === 'inv' ? 'ax3' : 'inv', coeff: coeff > 0 ? 4 : -4 },
-    { type, coeff: coeff > 0 ? (Math.abs(coeff) === 2 ? 0.5 : 2) : (Math.abs(coeff) === 2 ? -0.5 : -2) }
+    { type: altType1, coeff: snapValidStage1Coeff(coeff, altType1) },
+    { type: altType2, coeff: snapValidStage1Coeff(coeff, altType2) },
+    { type, coeff: altSameType }
   ];
 
   const map = new Map();
@@ -1837,8 +1889,7 @@ function buildBlitzGraphRead(type, rng) {
     targetType: type,
     targetCoeff: coeff,
     graphPreview: {
-      type,
-      coeff,
+      curves: [{ type, coeff }],
       points: [highlightPt]
     },
     promptHTML: `Сызбадағы график (<b>${formatPoint('A', highlightPt.x, highlightPt.y)}</b> нүктесі арқылы өтеді) қай формулаға сәйкес келеді?`,
@@ -1848,24 +1899,83 @@ function buildBlitzGraphRead(type, rng) {
   };
 }
 
-function snapNonZero(c, targetType) {
-  const pool = STAGE1_COEFF_SETS[targetType];
-  const signed = pool.filter((v) => Math.sign(v) === Math.sign(c));
-  return signed[0] || pool[0];
+function buildBlitzCompareCurves(type, rng) {
+  // Pick two distinct magnitudes of the same sign so students compare steepness/distance from axes!
+  const sign = rng() < 0.5 ? 1 : -1;
+  let pair;
+  if (type === 'ax2') {
+    pair = sign > 0 ? [2, 0.5] : [-2, -0.5];
+  } else if (type === 'ax3') {
+    pair = sign > 0 ? [1, 0.5] : [-1, -0.5];
+  } else {
+    pair = sign > 0 ? [8, 2] : [-8, -2];
+  }
+
+  const askFirstLarger = rng() < 0.5;
+  const c1 = askFirstLarger ? pair[0] : pair[1];
+  const c2 = askFirstLarger ? pair[1] : pair[0];
+
+  const altType = type === 'ax2' ? 'ax3' : 'ax2';
+  const candidateFormulas = [
+    { type, coeff: c1, isCorrect: true },
+    { type, coeff: c2, isCorrect: false },
+    { type, coeff: -c1, isCorrect: false },
+    { type: altType, coeff: snapValidStage1Coeff(c1, altType), isCorrect: false }
+  ];
+
+  const options = shuffle(candidateFormulas.map((item) => ({
+    label: formatFormulaText(item.type, item.coeff),
+    labelHTML: formatFormulaHTML(item.type, item.coeff),
+    isCorrect: item.isCorrect
+  })), rng);
+  const correctIndex = options.findIndex((o) => o.isCorrect);
+
+  let compareRule = '';
+  if (type === 'inv') {
+    compareRule = Math.abs(c1) > Math.abs(c2)
+      ? `|<i>k</i>| үлкен болған сайын гипербола тармақтары (0; 0) нүктесінен алысырақ орналасады (|${formatNumKz(c1)}| &gt; |${formatNumKz(c2)}|)`
+      : `|<i>k</i>| кіші болған сайын гипербола тармақтары координаталар басына жақынырақ жатады (|${formatNumKz(c1)}| &lt; |${formatNumKz(c2)}|)`;
+  } else {
+    compareRule = Math.abs(c1) > Math.abs(c2)
+      ? `|<i>a</i>| үлкен болған сайын график <i>Oy</i> осіне жақынырақ (тік) орналасады (|${formatNumKz(c1)}| &gt; |${formatNumKz(c2)}|)`
+      : `|<i>a</i>| кіші болған сайын график <i>Oy</i> осінен алшақтау (кеңірек) орналасады (|${formatNumKz(c1)}| &lt; |${formatNumKz(c2)}|)`;
+  }
+
+  return {
+    stage: 3,
+    subType: 'compare_curves',
+    targetType: type,
+    targetCoeff: c1,
+    graphPreview: {
+      curves: [
+        { type, coeff: c1, color: '#2563EB', curveTag: '①' },
+        { type, coeff: c2, color: '#D97706', dashed: true, curveTag: '②' }
+      ],
+      points: []
+    },
+    promptHTML: `Сызбада екі функция графигі салынған: тұтас көк сызық — <b>①</b> және үзік сары сызық — <b>②</b> (${formatFormulaHTML(type, c2)}). Коэффициенттерін салыстырып, <b>①-графиктің</b> формуласын тап:`,
+    options,
+    correctIndex,
+    explanationHTML: `${compareRule}, сондықтан ①-график — <b>${formatFormulaHTML(type, c1)}</b>.`
+  };
 }
 function generateStage3Rounds(teamCount = 1, rng = Math.random) {
   const total = teamCount === 2 ? 6 : teamCount === 3 ? 9 : 8;
+  // 5 builders and 3 types: since gcd(5, 3) = 1, stepping (i + bOffset) % 5 and (i + tOffset) % 3 visits every (builder, type) pair evenly!
   const builders = [
     buildBlitzFindCoeff,
     buildBlitzPointMembership,
     buildBlitzTableValue,
-    buildBlitzGraphRead
+    buildBlitzGraphRead,
+    buildBlitzCompareCurves
   ];
   const types = ['ax2', 'ax3', 'inv'];
+  const bOffset = Math.floor(rng() * builders.length);
+  const tOffset = Math.floor(rng() * types.length);
   const rounds = [];
   for (let i = 0; i < total; i++) {
-    const fn = builders[i % builders.length];
-    const t = types[(i + Math.floor(i / 3)) % 3];
+    const fn = builders[(i + bOffset) % builders.length];
+    const t = types[(i + tOffset) % types.length];
     rounds.push(fn(t, rng));
   }
   return shuffle(rounds, rng);
@@ -2000,7 +2110,7 @@ function createGameSession({
 
     recordOutcome(round.targetType, false, 0, {
       stage: 1,
-      titleHTML: `График мергені: нысана ${round.points.map((p) => `${p.label}(${p.x}; ${p.y})`).join(', ')}`,
+      titleHTML: `График мергені: нысана ${round.points.map((p) => `${p.label}(${formatNumKz(p.x)}; ${formatNumKz(p.y)})`).join(', ')}`,
       correctHTML: `Дұрыс функция: ${round.formulaHTML}`,
       explanationHTML: `Дұрыс жауап — ${round.formulaHTML}. ${check.explanationHTML}`
     });
@@ -2297,17 +2407,17 @@ const CURVE_PALETTE = {
     gridMajor: '#CBD5E1',
     axis: '#1E293B',
     axisLabel: '#334155',
-    quadLabel: '#94A3B8',
-    ax2: '#2563EB',
+    quadLabel: '#64748B',
+    ax2: '#1D4ED8',
     ax3: '#7C3AED',
-    inv: '#0D9488',
-    ghost: '#94A3B8',
-    targetFill: '#F59E0B',
-    targetHit: '#16A34A',
+    inv: '#0F766E',
+    ghost: '#64748B',
+    targetFill: '#D97706',
+    targetHit: '#15803D',
     targetMiss: '#DC2626',
-    badgeBg: 'rgba(15, 23, 42, 0.88)',
+    badgeBg: 'rgba(15, 23, 42, 0.9)',
     badgeText: '#F8FAFC',
-    crosshair: 'rgba(37, 99, 235, 0.35)'
+    crosshair: 'rgba(29, 78, 216, 0.35)'
   },
   dark: {
     bg: '#0F172A',
@@ -2315,11 +2425,11 @@ const CURVE_PALETTE = {
     gridMajor: '#334155',
     axis: '#E2E8F0',
     axisLabel: '#CBD5E1',
-    quadLabel: '#64748B',
+    quadLabel: '#94A3B8',
     ax2: '#60A5FA',
     ax3: '#C084FC',
     inv: '#2DD4BF',
-    ghost: '#64748B',
+    ghost: '#94A3B8',
     targetFill: '#FBBF24',
     targetHit: '#22C55E',
     targetMiss: '#F87171',
@@ -2341,15 +2451,6 @@ function createGraphPlane(canvas, { minCoord = -8, maxCoord = 8, showQuadrantNam
 
   function isDark() {
     return document.documentElement.classList.contains('dark');
-  }
-
-  function getMetrics() {
-    const rect = canvas.getBoundingClientRect();
-    const cssSize = Math.max(240, Math.min(rect.width || 420, rect.height || rect.width || 420));
-    const pad = 26;
-    const plotSize = cssSize - pad * 2;
-    const span = maxCoord - minCoord;
-    return { cssSize, pad, plotSize, span };
   }
 
   function toPx(x, y, m) {
@@ -2393,7 +2494,7 @@ function createGraphPlane(canvas, { minCoord = -8, maxCoord = 8, showQuadrantNam
     const span = maxCoord - minCoord;
     const m = { cssSize: size, pad, plotSize, span };
 
-    // Grid lines
+    // Grid lines (every 1 unit, major every 2 units)
     for (let i = minCoord; i <= maxCoord; i++) {
       const { px } = toPx(i, 0, m);
       const { py } = toPx(0, i, m);
@@ -2451,21 +2552,25 @@ function createGraphPlane(canvas, { minCoord = -8, maxCoord = 8, showQuadrantNam
     ctx.closePath();
     ctx.fill();
 
-    // Axis ticks and numbers (>= 12px)
-    ctx.font = '500 12px system-ui, -apple-system, sans-serif';
+    // Unit tick marks at every integer, numeric labels every 2 units (prevents mobile overlap near 0)
+    for (let t = minCoord; t <= maxCoord; t++) {
+      if (t === 0) continue;
+      const pX = toPx(t, 0, m);
+      const pY = toPx(0, t, m);
+      ctx.beginPath();
+      ctx.moveTo(pX.px, origin.py - 3);
+      ctx.lineTo(pX.px, origin.py + 3);
+      ctx.moveTo(origin.px - 3, pY.py);
+      ctx.lineTo(origin.px + 3, pY.py);
+      ctx.stroke();
+    }
+
+    ctx.font = '600 12px system-ui, -apple-system, sans-serif';
     ctx.fillStyle = pal.axisLabel;
-    const labelTicks = [-8, -6, -4, -2, -1, 1, 2, 4, 6, 8];
+    const labelTicks = [-8, -6, -4, -2, 2, 4, 6, 8];
     for (const t of labelTicks) {
       const pX = toPx(t, 0, m);
       const pY = toPx(0, t, m);
-
-      ctx.beginPath();
-      ctx.moveTo(pX.px, origin.py - 3.5);
-      ctx.lineTo(pX.px, origin.py + 3.5);
-      ctx.moveTo(origin.px - 3.5, pY.py);
-      ctx.lineTo(origin.px + 3.5, pY.py);
-      ctx.stroke();
-
       ctx.textAlign = 'center';
       ctx.fillText(String(t), pX.px, origin.py + 15);
       ctx.textAlign = 'right';
@@ -2507,6 +2612,24 @@ function createGraphPlane(canvas, { minCoord = -8, maxCoord = 8, showQuadrantNam
         ctx.stroke();
       }
       ctx.setLineDash([]);
+
+      // Optional curve tag (e.g. ① or ② when comparing two curves)
+      if (c.curveTag && segments.length > 0) {
+        const rightSeg = segments[segments.length - 1];
+        const anchor = rightSeg.find((pt) => Math.abs(pt.x) >= 1.5 && Math.abs(pt.x) <= 6.5 && Math.abs(pt.y) <= 6.8)
+          || rightSeg[Math.floor(rightSeg.length / 2)];
+        if (anchor) {
+          const { px, py } = toPx(anchor.x, anchor.y, m);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(px, py, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(c.curveTag, px, py + 4);
+        }
+      }
 
       // Laser pulse dot along curve segments
       if (state.pulseProgress !== null && !c.dashed) {
@@ -2644,12 +2767,21 @@ function createGraphPlane(canvas, { minCoord = -8, maxCoord = 8, showQuadrantNam
     render();
   }
 
-  function animatePulse(onDone) {
-    if (animFrameId) cancelAnimationFrame(animFrameId);
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
+  function cancelPulse() {
+    if (animFrameId) {
+      cancelAnimationFrame(animFrameId);
+      animFrameId = null;
+    }
+    if (state.pulseProgress !== null) {
       state.pulseProgress = null;
       render();
+    }
+  }
+
+  function animatePulse(onDone) {
+    cancelPulse();
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
       if (onDone) onDone();
       return;
     }
@@ -2662,6 +2794,7 @@ function createGraphPlane(canvas, { minCoord = -8, maxCoord = 8, showQuadrantNam
       if (t < 1) {
         animFrameId = requestAnimationFrame(step);
       } else {
+        animFrameId = null;
         state.pulseProgress = null;
         render();
         if (onDone) onDone();
@@ -2673,7 +2806,8 @@ function createGraphPlane(canvas, { minCoord = -8, maxCoord = 8, showQuadrantNam
   return {
     setScene,
     render,
-    animatePulse
+    animatePulse,
+    cancelPulse
   };
 }
 
@@ -2712,6 +2846,7 @@ function initFunctionLabApp() {
   // Stage 1 UI state
   let s1Type = 'ax2';
   let s1Coeff = 1;
+  let s1Animating = false;
 
   // Stage 2 UI state
   let s2PassportAnswers = {};
@@ -2720,6 +2855,7 @@ function initFunctionLabApp() {
   let blitzInterval = null;
   let blitzRemaining = 20;
   let blitzPaused = false;
+  let blitzNoTimer = false;
 
   // Sandbox state
   const sandboxLayers = {
@@ -2727,6 +2863,7 @@ function initFunctionLabApp() {
     ax3: { active: true, coeff: 0.5, label: 'Кубтық парабола', colorVar: 'ax3' },
     inv: { active: true, coeff: 4, label: 'Гипербола', colorVar: 'inv' }
   };
+  let sandboxInitialized = false;
 
   function stopBlitzTimer() {
     if (blitzInterval) {
@@ -2737,6 +2874,9 @@ function initFunctionLabApp() {
 
   function showScreen(name) {
     stopBlitzTimer();
+    s1Animating = false;
+    Object.values(planes).forEach((p) => p.cancelPulse());
+
     Object.entries(screens).forEach(([key, el]) => {
       el.classList.toggle('hidden', key !== name);
     });
@@ -2787,12 +2927,20 @@ function initFunctionLabApp() {
     Object.values(planes).forEach((p) => p.render());
   });
 
-  $('btn-theme').addEventListener('click', () => {
-    const isDark = document.documentElement.classList.toggle('dark');
+  function syncThemeButton() {
+    const isDark = document.documentElement.classList.contains('dark');
     $('btn-theme').textContent = isDark ? 'Күндізгі режим' : 'Түнгі режим';
     $('btn-theme').classList.toggle('active', isDark);
+  }
+
+  $('btn-theme').addEventListener('click', () => {
+    document.documentElement.classList.toggle('dark');
+    syncThemeButton();
     Object.values(planes).forEach((p) => p.render());
   });
+
+  window.addEventListener('themechange', syncThemeButton);
+  syncThemeButton();
 
   $('btn-sound').addEventListener('click', () => {
     const on = sound.toggle();
@@ -2885,7 +3033,8 @@ function initFunctionLabApp() {
   $('btn-open-sandbox').addEventListener('click', () => {
     sound.tick();
     showScreen('sandbox');
-    renderSandbox();
+    initSandboxDOM();
+    updateSandboxSceneAndTable();
   });
 
   // Status bar renderer
@@ -2930,6 +3079,10 @@ function initFunctionLabApp() {
   }
 
   // ================= STAGE 1 =================
+  function isStage1Locked() {
+    return !session || s1Animating || session.getProgressInfo().roundResolved;
+  }
+
   function syncStage1Controls() {
     const pool = STAGE1_COEFF_SETS[s1Type];
     if (!pool.includes(s1Coeff)) {
@@ -2961,7 +3114,7 @@ function initFunctionLabApp() {
 
     chipsBox.querySelectorAll('.coeff-chip').forEach((chip) => {
       chip.addEventListener('click', () => {
-        if (session.getProgressInfo().roundResolved) return;
+        if (isStage1Locked()) return;
         s1Coeff = Number(chip.dataset.cval);
         sound.tick();
         syncStage1Controls();
@@ -2972,6 +3125,7 @@ function initFunctionLabApp() {
 
   function updateStage1Canvas(extraCurves = [], pointStatuses = null) {
     const round = session.getCurrentRound();
+    if (!round) return;
     const pts = round.points.map((p) => ({
       ...p,
       status: pointStatuses ? pointStatuses(p) : 'pending'
@@ -2985,9 +3139,9 @@ function initFunctionLabApp() {
   function renderStage1Round() {
     showScreen('stage1');
     const round = session.getCurrentRound();
-    // Start user on a different default so it isn't pre-solved by luck!
     s1Type = round.targetType === 'ax2' ? 'ax3' : 'ax2';
     s1Coeff = 1;
+    s1Animating = false;
 
     $('s1-targets-text').textContent = `Нысана нүктелер: ${round.points.map((p) => `${p.label}(${formatNumKz(p.x)}; ${formatNumKz(p.y)})`).join(', ')}`;
     $('s1-hint-box').classList.add('hidden');
@@ -3003,7 +3157,7 @@ function initFunctionLabApp() {
 
   document.querySelectorAll('#screen-stage1 .func-type-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (!session || session.getProgressInfo().roundResolved) return;
+      if (isStage1Locked()) return;
       s1Type = btn.dataset.ftype;
       s1Coeff = snapCoeffForType(s1Type, s1Coeff, true);
       sound.tick();
@@ -3013,7 +3167,7 @@ function initFunctionLabApp() {
   });
 
   $('s1-slider').addEventListener('input', (e) => {
-    if (!session || session.getProgressInfo().roundResolved) return;
+    if (isStage1Locked()) return;
     const pool = STAGE1_COEFF_SETS[s1Type];
     s1Coeff = pool[Number(e.target.value)];
     sound.tick();
@@ -3022,7 +3176,7 @@ function initFunctionLabApp() {
   });
 
   $('btn-s1-minus').addEventListener('click', () => {
-    if (!session || session.getProgressInfo().roundResolved) return;
+    if (isStage1Locked()) return;
     const pool = STAGE1_COEFF_SETS[s1Type];
     const idx = Math.max(0, pool.indexOf(s1Coeff) - 1);
     s1Coeff = pool[idx];
@@ -3032,7 +3186,7 @@ function initFunctionLabApp() {
   });
 
   $('btn-s1-plus').addEventListener('click', () => {
-    if (!session || session.getProgressInfo().roundResolved) return;
+    if (isStage1Locked()) return;
     const pool = STAGE1_COEFF_SETS[s1Type];
     const idx = Math.min(pool.length - 1, pool.indexOf(s1Coeff) + 1);
     s1Coeff = pool[idx];
@@ -3047,11 +3201,19 @@ function initFunctionLabApp() {
   });
 
   $('btn-s1-fire').addEventListener('click', () => {
-    if (!session || session.getProgressInfo().roundResolved) return;
+    if (isStage1Locked()) return;
+    const capturedSession = session;
+    const capturedType = s1Type;
+    const capturedCoeff = s1Coeff;
+    s1Animating = true;
     $('btn-s1-fire').disabled = true;
 
     planes.stage1.animatePulse(() => {
-      const res = session.submitStage1(s1Type, s1Coeff);
+      s1Animating = false;
+      if (session !== capturedSession || screens.stage1.classList.contains('hidden')) return;
+      if (session.getStageNumber() !== 1 || session.getProgressInfo().roundResolved) return;
+
+      const res = session.submitStage1(capturedType, capturedCoeff);
       const fb = $('s1-feedback');
       fb.classList.remove('hidden', 'ok', 'err');
 
@@ -3074,7 +3236,7 @@ function initFunctionLabApp() {
         fb.classList.add('err');
         fb.innerHTML = res.explanationHTML;
         const extra = res.revealTarget
-          ? [{ type: res.revealTarget.type, coeff: res.revealTarget.coeff, color: '#16A34A', dashed: true }]
+          ? [{ type: res.revealTarget.type, coeff: res.revealTarget.coeff, color: '#15803D', dashed: true }]
           : [];
         updateStage1Canvas(extra, () => 'miss');
         $('btn-s1-fire').classList.add('hidden');
@@ -3175,10 +3337,8 @@ function initFunctionLabApp() {
   }
 
   function revealStage2ProofGraph(round) {
-    const sampleX = 2;
-    const sampleY = evalFunc(round.targetType, round.targetCoeff, sampleX);
-    const pts = sampleY !== null && Math.abs(sampleY) <= 8
-      ? [{ label: 'A', x: sampleX, y: sampleY, status: 'hit' }]
+    const pts = round.proofPoint
+      ? [{ ...round.proofPoint, status: 'hit' }]
       : [];
     planes.stage2.setScene({
       curves: [{ type: round.targetType, coeff: round.targetCoeff }],
@@ -3237,11 +3397,14 @@ function initFunctionLabApp() {
     $('s3-prompt').innerHTML = round.promptHTML;
 
     if (round.graphPreview) {
+      const curves = round.graphPreview.curves || [{ type: round.graphPreview.type, coeff: round.graphPreview.coeff }];
       planes.stage3.setScene({
-        curves: [{ type: round.graphPreview.type, coeff: round.graphPreview.coeff }],
+        curves,
         points: round.graphPreview.points || []
       });
-      $('s3-canvas-note').textContent = 'Сызбадағы график пен белгіленген нүктеге назар аудар.';
+      $('s3-canvas-note').textContent = curves.length > 1
+        ? 'Екі графиктің орналасуы мен тіктігін салыстыр.'
+        : 'Сызбадағы график пен белгіленген нүктеге назар аудар.';
     } else {
       planes.stage3.setScene({ curves: [], points: [] });
       $('s3-canvas-note').textContent = 'Жауап берген соң график осы жазықтықта тексеріледі.';
@@ -3263,24 +3426,35 @@ function initFunctionLabApp() {
     blitzPaused = false;
     $('btn-s3-pause').textContent = 'Пауза';
     $('btn-s3-pause').classList.remove('active');
+    $('btn-s3-pause').disabled = blitzNoTimer;
+    $('btn-s3-notimer').classList.toggle('active', blitzNoTimer);
+    $('btn-s3-notimer').textContent = blitzNoTimer ? 'Таймер қосу' : 'Таймерсіз';
     updateBlitzTimerUI();
 
     stopBlitzTimer();
-    blitzInterval = setInterval(() => {
-      if (blitzPaused || session.getProgressInfo().roundResolved) return;
-      blitzRemaining = Math.max(0, +(blitzRemaining - 0.2).toFixed(1));
-      updateBlitzTimerUI();
-      if (blitzRemaining <= 0) {
-        handleStage3Answer(-1);
-      }
-    }, 200);
+    if (!blitzNoTimer) {
+      blitzInterval = setInterval(() => {
+        if (blitzPaused || blitzNoTimer || session.getProgressInfo().roundResolved) return;
+        blitzRemaining = Math.max(0, +(blitzRemaining - 0.2).toFixed(1));
+        updateBlitzTimerUI();
+        if (blitzRemaining <= 0) {
+          handleStage3Answer(-1);
+        }
+      }, 200);
+    }
   }
 
   function updateBlitzTimerUI() {
+    const fill = $('s3-timer-fill');
+    if (blitzNoTimer) {
+      $('s3-timer-label').textContent = 'Еркін уақыт';
+      fill.style.width = '100%';
+      fill.classList.remove('urgent');
+      return;
+    }
     const secs = Math.ceil(blitzRemaining);
     $('s3-timer-label').textContent = blitzPaused ? 'Пауза' : `${secs} сек`;
     const pct = Math.max(0, (blitzRemaining / 20) * 100);
-    const fill = $('s3-timer-fill');
     fill.style.width = `${pct}%`;
     fill.classList.toggle('urgent', blitzRemaining <= 5);
   }
@@ -3289,7 +3463,8 @@ function initFunctionLabApp() {
     if (!session || session.getProgressInfo().roundResolved) return;
     stopBlitzTimer();
     const round = session.getCurrentRound();
-    const res = session.submitStage3(chosenIdx, blitzRemaining);
+    const effectiveRemaining = blitzNoTimer ? 10 : blitzRemaining;
+    const res = session.submitStage3(chosenIdx, effectiveRemaining);
 
     $('s3-options').querySelectorAll('.blitz-opt-btn').forEach((btn, idx) => {
       btn.disabled = true;
@@ -3297,9 +3472,12 @@ function initFunctionLabApp() {
       else if (idx === chosenIdx && !res.passed) btn.classList.add('wrong');
     });
 
+    const afterCurves = round.graphPreview && round.graphPreview.curves
+      ? round.graphPreview.curves
+      : [{ type: round.targetType, coeff: round.targetCoeff }];
     planes.stage3.setScene({
-      curves: [{ type: round.targetType, coeff: round.targetCoeff }],
-      points: round.graphPreview ? round.graphPreview.points : []
+      curves: afterCurves,
+      points: round.graphPreview ? (round.graphPreview.points || []) : []
     });
 
     if (res.passed) sound.success();
@@ -3317,10 +3495,32 @@ function initFunctionLabApp() {
   }
 
   $('btn-s3-pause').addEventListener('click', () => {
-    if (!session || session.getProgressInfo().roundResolved) return;
+    if (!session || blitzNoTimer || session.getProgressInfo().roundResolved) return;
     blitzPaused = !blitzPaused;
     $('btn-s3-pause').textContent = blitzPaused ? 'Жалғастыру' : 'Пауза';
     $('btn-s3-pause').classList.toggle('active', blitzPaused);
+    updateBlitzTimerUI();
+  });
+
+  $('btn-s3-notimer').addEventListener('click', () => {
+    blitzNoTimer = !blitzNoTimer;
+    $('btn-s3-notimer').classList.toggle('active', blitzNoTimer);
+    $('btn-s3-notimer').textContent = blitzNoTimer ? 'Таймер қосу' : 'Таймерсіз';
+    $('btn-s3-pause').disabled = blitzNoTimer;
+    if (blitzNoTimer) {
+      stopBlitzTimer();
+      blitzPaused = false;
+      $('btn-s3-pause').textContent = 'Пауза';
+      $('btn-s3-pause').classList.remove('active');
+    } else if (session && !session.getProgressInfo().roundResolved && !screens.stage3.classList.contains('hidden')) {
+      stopBlitzTimer();
+      blitzInterval = setInterval(() => {
+        if (blitzPaused || blitzNoTimer || session.getProgressInfo().roundResolved) return;
+        blitzRemaining = Math.max(0, +(blitzRemaining - 0.2).toFixed(1));
+        updateBlitzTimerUI();
+        if (blitzRemaining <= 0) handleStage3Answer(-1);
+      }, 200);
+    }
     updateBlitzTimerUI();
   });
 
@@ -3330,9 +3530,11 @@ function initFunctionLabApp() {
     loadActiveStageRound();
   });
 
-  // Keyboard shortcuts 1-4 for Stage 3
+  // Keyboard shortcuts 1-4 for Stage 3 (ignored when modal open or paused)
   window.addEventListener('keydown', (e) => {
     if (screens.stage3.classList.contains('hidden')) return;
+    if (!$('modal-cheatsheet').classList.contains('hidden')) return;
+    if (blitzPaused) return;
     if (!session || session.getProgressInfo().roundResolved) return;
     if (['1', '2', '3', '4'].includes(e.key)) {
       handleStage3Answer(Number(e.key) - 1);
@@ -3340,7 +3542,9 @@ function initFunctionLabApp() {
   });
 
   // ================= SANDBOX (TEACHER LAB) =================
-  function renderSandbox() {
+  function initSandboxDOM() {
+    if (sandboxInitialized) return;
+    sandboxInitialized = true;
     const controlsBox = $('sandbox-controls');
     const types = ['ax2', 'ax3', 'inv'];
 
@@ -3348,26 +3552,21 @@ function initFunctionLabApp() {
       const layer = sandboxLayers[t];
       const pool = COEFF_SETS[t];
       const idx = pool.indexOf(layer.coeff);
-      const props = getFunctionProperties(t, layer.coeff);
-      const param = t === 'inv' ? 'k' : 'a';
-
       return `
-        <div class="sandbox-layer-card">
+        <div class="sandbox-layer-card" data-sb-card="${t}">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
             <label style="display:flex; align-items:center; gap:0.5rem; font-weight:800;">
               <input type="checkbox" data-sb-toggle="${t}" ${layer.active ? 'checked' : ''} />
               <span>${layer.label}:</span>
-              <span class="formula-badge ${t}" style="padding:0.15rem 0.55rem;">${formatFormulaHTML(t, layer.coeff)}</span>
+              <span data-sb-formula="${t}" class="formula-badge ${t}" style="padding:0.15rem 0.55rem;"></span>
             </label>
-            <span style="font-size:0.82rem; color:var(--ink-muted); font-weight:600;">${props.quadrants}</span>
+            <span data-sb-quads="${t}" style="font-size:0.82rem; color:var(--ink-muted); font-weight:600;"></span>
           </div>
           <div class="stepper-row" style="margin-top:0.5rem;">
-            <span style="font-size:0.84rem; font-weight:700; min-width:3.8rem;">${param} = ${formatNumKz(layer.coeff)}</span>
-            <input type="range" class="coeff-slider" data-sb-slider="${t}" min="0" max="${pool.length - 1}" step="1" value="${idx}" ${layer.active ? '' : 'disabled'} />
+            <span data-sb-param="${t}" style="font-size:0.84rem; font-weight:700; min-width:3.8rem;"></span>
+            <input type="range" class="coeff-slider" data-sb-slider="${t}" min="0" max="${pool.length - 1}" step="1" value="${idx}" />
           </div>
-          <div style="font-size:0.81rem; color:var(--ink-muted); margin-top:0.3rem;">
-            ${props.symmetry} • ${props.monotonicity}
-          </div>
+          <div data-sb-props="${t}" style="font-size:0.81rem; color:var(--ink-muted); margin-top:0.3rem;"></div>
         </div>
       `;
     }).join('');
@@ -3377,7 +3576,7 @@ function initFunctionLabApp() {
         const t = chk.dataset.sbToggle;
         sandboxLayers[t].active = chk.checked;
         sound.tick();
-        renderSandbox();
+        updateSandboxSceneAndTable();
       });
     });
 
@@ -3385,16 +3584,38 @@ function initFunctionLabApp() {
       sl.addEventListener('input', () => {
         const t = sl.dataset.sbSlider;
         sandboxLayers[t].coeff = COEFF_SETS[t][Number(sl.value)];
-        renderSandbox();
+        updateSandboxSceneAndTable();
       });
     });
+  }
+
+  function updateSandboxSceneAndTable() {
+    const controlsBox = $('sandbox-controls');
+    const types = ['ax2', 'ax3', 'inv'];
+
+    for (const t of types) {
+      const layer = sandboxLayers[t];
+      const props = getFunctionProperties(t, layer.coeff);
+      const param = t === 'inv' ? 'k' : 'a';
+
+      const formulaEl = controlsBox.querySelector(`[data-sb-formula="${t}"]`);
+      const quadsEl = controlsBox.querySelector(`[data-sb-quads="${t}"]`);
+      const paramEl = controlsBox.querySelector(`[data-sb-param="${t}"]`);
+      const propsEl = controlsBox.querySelector(`[data-sb-props="${t}"]`);
+      const sliderEl = controlsBox.querySelector(`[data-sb-slider="${t}"]`);
+
+      if (formulaEl) formulaEl.innerHTML = formatFormulaHTML(t, layer.coeff);
+      if (quadsEl) quadsEl.textContent = props.quadrants;
+      if (paramEl) paramEl.textContent = `${param} = ${formatNumKz(layer.coeff)}`;
+      if (propsEl) propsEl.textContent = `${props.symmetry} • ${props.monotonicity}`;
+      if (sliderEl) sliderEl.disabled = !layer.active;
+    }
 
     const activeCurves = types
       .filter((t) => sandboxLayers[t].active)
       .map((t) => ({ type: t, coeff: sandboxLayers[t].coeff }));
     planes.sandbox.setScene({ curves: activeCurves, points: [] });
 
-    // Values table
     const xs = [-3, -2, -1, 0, 1, 2, 3];
     const headRow = `<tr><th>Функция \\ x</th>${xs.map((x) => `<th>${x}</th>`).join('')}</tr>`;
     const bodyRows = types

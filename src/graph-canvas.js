@@ -7,17 +7,17 @@ const CURVE_PALETTE = {
     gridMajor: '#CBD5E1',
     axis: '#1E293B',
     axisLabel: '#334155',
-    quadLabel: '#94A3B8',
-    ax2: '#2563EB',
+    quadLabel: '#64748B',
+    ax2: '#1D4ED8',
     ax3: '#7C3AED',
-    inv: '#0D9488',
-    ghost: '#94A3B8',
-    targetFill: '#F59E0B',
-    targetHit: '#16A34A',
+    inv: '#0F766E',
+    ghost: '#64748B',
+    targetFill: '#D97706',
+    targetHit: '#15803D',
     targetMiss: '#DC2626',
-    badgeBg: 'rgba(15, 23, 42, 0.88)',
+    badgeBg: 'rgba(15, 23, 42, 0.9)',
     badgeText: '#F8FAFC',
-    crosshair: 'rgba(37, 99, 235, 0.35)'
+    crosshair: 'rgba(29, 78, 216, 0.35)'
   },
   dark: {
     bg: '#0F172A',
@@ -25,11 +25,11 @@ const CURVE_PALETTE = {
     gridMajor: '#334155',
     axis: '#E2E8F0',
     axisLabel: '#CBD5E1',
-    quadLabel: '#64748B',
+    quadLabel: '#94A3B8',
     ax2: '#60A5FA',
     ax3: '#C084FC',
     inv: '#2DD4BF',
-    ghost: '#64748B',
+    ghost: '#94A3B8',
     targetFill: '#FBBF24',
     targetHit: '#22C55E',
     targetMiss: '#F87171',
@@ -52,15 +52,6 @@ export function createGraphPlane(canvas, { minCoord = -8, maxCoord = 8, showQuad
 
   function isDark() {
     return document.documentElement.classList.contains('dark');
-  }
-
-  function getMetrics() {
-    const rect = canvas.getBoundingClientRect();
-    const cssSize = Math.max(240, Math.min(rect.width || 420, rect.height || rect.width || 420));
-    const pad = 26;
-    const plotSize = cssSize - pad * 2;
-    const span = maxCoord - minCoord;
-    return { cssSize, pad, plotSize, span };
   }
 
   function toPx(x, y, m) {
@@ -104,7 +95,7 @@ export function createGraphPlane(canvas, { minCoord = -8, maxCoord = 8, showQuad
     const span = maxCoord - minCoord;
     const m = { cssSize: size, pad, plotSize, span };
 
-    // Grid lines
+    // Grid lines (every 1 unit, major every 2 units)
     for (let i = minCoord; i <= maxCoord; i++) {
       const { px } = toPx(i, 0, m);
       const { py } = toPx(0, i, m);
@@ -162,21 +153,25 @@ export function createGraphPlane(canvas, { minCoord = -8, maxCoord = 8, showQuad
     ctx.closePath();
     ctx.fill();
 
-    // Axis ticks and numbers (>= 12px)
-    ctx.font = '500 12px system-ui, -apple-system, sans-serif';
+    // Unit tick marks at every integer, numeric labels every 2 units (prevents mobile overlap near 0)
+    for (let t = minCoord; t <= maxCoord; t++) {
+      if (t === 0) continue;
+      const pX = toPx(t, 0, m);
+      const pY = toPx(0, t, m);
+      ctx.beginPath();
+      ctx.moveTo(pX.px, origin.py - 3);
+      ctx.lineTo(pX.px, origin.py + 3);
+      ctx.moveTo(origin.px - 3, pY.py);
+      ctx.lineTo(origin.px + 3, pY.py);
+      ctx.stroke();
+    }
+
+    ctx.font = '600 12px system-ui, -apple-system, sans-serif';
     ctx.fillStyle = pal.axisLabel;
-    const labelTicks = [-8, -6, -4, -2, -1, 1, 2, 4, 6, 8];
+    const labelTicks = [-8, -6, -4, -2, 2, 4, 6, 8];
     for (const t of labelTicks) {
       const pX = toPx(t, 0, m);
       const pY = toPx(0, t, m);
-
-      ctx.beginPath();
-      ctx.moveTo(pX.px, origin.py - 3.5);
-      ctx.lineTo(pX.px, origin.py + 3.5);
-      ctx.moveTo(origin.px - 3.5, pY.py);
-      ctx.lineTo(origin.px + 3.5, pY.py);
-      ctx.stroke();
-
       ctx.textAlign = 'center';
       ctx.fillText(String(t), pX.px, origin.py + 15);
       ctx.textAlign = 'right';
@@ -218,6 +213,24 @@ export function createGraphPlane(canvas, { minCoord = -8, maxCoord = 8, showQuad
         ctx.stroke();
       }
       ctx.setLineDash([]);
+
+      // Optional curve tag (e.g. ① or ② when comparing two curves)
+      if (c.curveTag && segments.length > 0) {
+        const rightSeg = segments[segments.length - 1];
+        const anchor = rightSeg.find((pt) => Math.abs(pt.x) >= 1.5 && Math.abs(pt.x) <= 6.5 && Math.abs(pt.y) <= 6.8)
+          || rightSeg[Math.floor(rightSeg.length / 2)];
+        if (anchor) {
+          const { px, py } = toPx(anchor.x, anchor.y, m);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(px, py, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(c.curveTag, px, py + 4);
+        }
+      }
 
       // Laser pulse dot along curve segments
       if (state.pulseProgress !== null && !c.dashed) {
@@ -355,12 +368,21 @@ export function createGraphPlane(canvas, { minCoord = -8, maxCoord = 8, showQuad
     render();
   }
 
-  function animatePulse(onDone) {
-    if (animFrameId) cancelAnimationFrame(animFrameId);
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
+  function cancelPulse() {
+    if (animFrameId) {
+      cancelAnimationFrame(animFrameId);
+      animFrameId = null;
+    }
+    if (state.pulseProgress !== null) {
       state.pulseProgress = null;
       render();
+    }
+  }
+
+  function animatePulse(onDone) {
+    cancelPulse();
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
       if (onDone) onDone();
       return;
     }
@@ -373,6 +395,7 @@ export function createGraphPlane(canvas, { minCoord = -8, maxCoord = 8, showQuad
       if (t < 1) {
         animFrameId = requestAnimationFrame(step);
       } else {
+        animFrameId = null;
         state.pulseProgress = null;
         render();
         if (onDone) onDone();
@@ -384,6 +407,7 @@ export function createGraphPlane(canvas, { minCoord = -8, maxCoord = 8, showQuad
   return {
     setScene,
     render,
-    animatePulse
+    animatePulse,
+    cancelPulse
   };
 }
