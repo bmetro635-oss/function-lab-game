@@ -1,0 +1,3503 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Функция зертханасы — 7-сынып Алгебра ойыны</title>
+  <style>*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  --paper-bg: #F8FAFC;
+  --grid-tint: rgba(148, 163, 184, 0.16);
+  --surface: #FFFFFF;
+  --surface-subtle: #F1F5F9;
+  --ink: #0F172A;
+  --ink-muted: #475569;
+  --line: #CBD5E1;
+  --line-strong: #94A3B8;
+  --blue-ax2: #2563EB;
+  --blue-soft: #DBEAFE;
+  --violet-ax3: #7C3AED;
+  --violet-soft: #EDE9FE;
+  --teal-inv: #0D9488;
+  --teal-soft: #CCFBF1;
+  --amber: #D97706;
+  --amber-soft: #FEF3C7;
+  --ok: #15803D;
+  --ok-soft: #DCFCE7;
+  --err: #B91C1C;
+  --err-soft: #FEE2E2;
+}
+
+html.dark {
+  --paper-bg: #0B1220;
+  --grid-tint: rgba(51, 65, 85, 0.25);
+  --surface: #131E32;
+  --surface-subtle: #1B2942;
+  --ink: #F1F5F9;
+  --ink-muted: #94A3B8;
+  --line: #263552;
+  --line-strong: #475569;
+  --blue-ax2: #60A5FA;
+  --blue-soft: rgba(96, 165, 250, 0.16);
+  --violet-ax3: #C084FC;
+  --violet-soft: rgba(192, 132, 252, 0.16);
+  --teal-inv: #2DD4BF;
+  --teal-soft: rgba(45, 212, 191, 0.16);
+  --amber: #FBBF24;
+  --amber-soft: rgba(251, 191, 36, 0.16);
+  --ok: #4ADE80;
+  --ok-soft: rgba(34, 197, 94, 0.16);
+  --err: #F87171;
+  --err-soft: rgba(248, 113, 113, 0.16);
+}
+
+html.board-scale {
+  font-size: 18.5px;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  background-color: var(--paper-bg);
+  background-image:
+    linear-gradient(to right, var(--grid-tint) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-tint) 1px, transparent 1px);
+  background-size: 24px 24px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--blue-ax2);
+  outline-offset: 2px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Mathematical Typography */
+.math-expr {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.math-expr i {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.math-expr sup {
+  font-size: 0.72em;
+  line-height: 0;
+  margin-left: 0.04em;
+  vertical-align: super;
+}
+
+.math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  line-height: 1.05;
+  font-size: 0.9em;
+  margin: 0 0.12em;
+}
+
+.math-frac .num {
+  border-bottom: 1.8px solid currentColor;
+  padding: 0 0.26em 0.06em;
+}
+
+.math-frac .den {
+  padding: 0.06em 0.26em 0;
+}
+
+/* Shell & Topbar */
+.app-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0.85rem 1rem 2rem;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.brand-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.grade-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue-ax2);
+}
+
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.tool-btn {
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0.38rem 0.68rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.tool-btn:hover {
+  border-color: var(--line-strong);
+}
+
+.tool-btn.active {
+  background: var(--blue-soft);
+  border-color: var(--blue-ax2);
+  color: var(--blue-ax2);
+}
+
+/* Scoreboard Banner */
+.status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 0.6rem 0.95rem;
+  margin-bottom: 1rem;
+}
+
+.stage-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+}
+
+.round-counter {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.team-board {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.team-chip {
+  padding: 0.32rem 0.75rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-subtle);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.team-chip.active-turn {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+}
+
+/* Lobby Layout */
+.lobby-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 1.15rem;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .lobby-grid, .play-grid, .sandbox-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.panel {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 1.2rem;
+}
+
+.hero-heading {
+  font-size: 1.55rem;
+  line-height: 1.22;
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+.hero-lead {
+  color: var(--ink-muted);
+  margin: 0 0 1rem;
+  font-size: 0.96rem;
+  max-width: 62ch;
+}
+
+.formula-trio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1.1rem;
+}
+
+.formula-badge {
+  padding: 0.35rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  border: 1.5px solid transparent;
+}
+
+.formula-badge.ax2 { background: var(--blue-soft); color: var(--blue-ax2); border-color: rgba(37,99,235,0.25); }
+.formula-badge.ax3 { background: var(--violet-soft); color: var(--violet-ax3); border-color: rgba(124,58,237,0.25); }
+.formula-badge.inv { background: var(--teal-soft); color: var(--teal-inv); border-color: rgba(13,148,136,0.25); }
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.mode-tab {
+  padding: 0.65rem 0.8rem;
+  border-radius: 11px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-subtle);
+  font-weight: 700;
+  text-align: center;
+}
+
+.mode-tab.selected {
+  background: var(--blue-soft);
+  border-color: var(--blue-ax2);
+  color: var(--blue-ax2);
+}
+
+.team-setup-box {
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.8rem;
+  margin-bottom: 0.9rem;
+}
+
+.team-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+}
+
+.team-inputs input {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+}
+
+.primary-btn {
+  width: 100%;
+  padding: 0.82rem 1.1rem;
+  border-radius: 12px;
+  border: none;
+  background: var(--blue-ax2);
+  color: #FFFFFF;
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+html.dark .primary-btn {
+  color: #0B1220;
+}
+
+.primary-btn:hover {
+  filter: brightness(1.06);
+}
+
+.stage-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+}
+
+@media (max-width: 520px) {
+  .stage-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stage-card-btn {
+  text-align: left;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-subtle);
+}
+
+.stage-card-btn:hover {
+  border-color: var(--blue-ax2);
+}
+
+.stage-card-btn strong {
+  display: block;
+  font-size: 0.92rem;
+  margin-bottom: 0.15rem;
+}
+
+.stage-card-btn span {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+/* Main Play Grid */
+.play-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 470px) 1fr;
+  gap: 1.15rem;
+  align-items: start;
+}
+
+.canvas-frame {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 460px;
+  margin: 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  touch-action: none;
+}
+
+.canvas-frame canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.canvas-caption {
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* Controls in Stage 1 */
+.func-type-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+  margin: 0.65rem 0 1rem;
+}
+
+.func-type-btn {
+  padding: 0.65rem 0.4rem;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--surface-subtle);
+  font-size: 1rem;
+  text-align: center;
+}
+
+.func-type-btn.active-ax2 { border-color: var(--blue-ax2); background: var(--blue-soft); color: var(--blue-ax2); }
+.func-type-btn.active-ax3 { border-color: var(--violet-ax3); background: var(--violet-soft); color: var(--violet-ax3); }
+.func-type-btn.active-inv { border-color: var(--teal-inv); background: var(--teal-soft); color: var(--teal-inv); }
+
+.coeff-box {
+  background: var(--surface-subtle);
+  border: 1.5px solid var(--line);
+  border-radius: 13px;
+  padding: 0.85rem;
+  margin-bottom: 0.9rem;
+}
+
+.coeff-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.55rem;
+}
+
+.live-formula-pill {
+  font-size: 1.18rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.stepper-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.step-btn {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.coeff-slider {
+  flex: 1;
+  accent-color: var(--blue-ax2);
+  height: 1.6rem;
+}
+
+.coeff-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.65rem;
+}
+
+.coeff-chip {
+  padding: 0.26rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.coeff-chip.selected {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+
+/* Stage 2 Passport & Find Lie */
+.passport-field {
+  margin-bottom: 0.9rem;
+}
+
+.passport-field-label {
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 0.4rem;
+  display: block;
+}
+
+.chip-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.choice-pill {
+  padding: 0.48rem 0.78rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-subtle);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.choice-pill.selected {
+  border-color: var(--blue-ax2);
+  background: var(--blue-soft);
+  color: var(--blue-ax2);
+}
+
+.choice-pill.correct {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.choice-pill.wrong {
+  border-color: var(--err);
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.statement-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.8rem 0;
+}
+
+.statement-btn {
+  width: 100%;
+  text-align: left;
+  padding: 0.78rem 0.95rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-subtle);
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.statement-btn:hover:not(:disabled) {
+  border-color: var(--blue-ax2);
+}
+
+.statement-btn.correct {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.statement-btn.wrong {
+  border-color: var(--err);
+  background: var(--err-soft);
+}
+
+/* Stage 3 Blitz */
+.timer-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.timer-track {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.timer-fill {
+  height: 100%;
+  background: var(--teal-inv);
+  transition: width 0.2s linear;
+}
+
+.timer-fill.urgent {
+  background: var(--err);
+}
+
+.blitz-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+}
+
+@media (max-width: 520px) {
+  .blitz-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+.blitz-opt-btn {
+  padding: 0.85rem 0.9rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-subtle);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.blitz-opt-btn:hover:not(:disabled) {
+  border-color: var(--blue-ax2);
+}
+
+.blitz-opt-btn.correct {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.blitz-opt-btn.wrong {
+  border-color: var(--err);
+  background: var(--err-soft);
+}
+
+.opt-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+
+.mini-val-table {
+  margin-top: 0.65rem;
+  border-collapse: collapse;
+  background: var(--surface-subtle);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.mini-val-table th, .mini-val-table td {
+  border: 1.5px solid var(--line);
+  padding: 0.35rem 0.85rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.mini-val-table .mystery-cell {
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 1.08rem;
+}
+
+/* Feedback Box */
+.feedback-banner {
+  margin-top: 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  font-size: 0.93rem;
+}
+
+.feedback-banner.ok {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+}
+
+.feedback-banner.err {
+  background: var(--err-soft);
+  border-color: var(--err);
+}
+
+.feedback-banner.hint {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+}
+
+/* Sandbox & Summary */
+.sandbox-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 470px) 1fr;
+  gap: 1.15rem;
+  align-items: start;
+}
+
+.sandbox-layer-card {
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-subtle);
+  margin-bottom: 0.65rem;
+}
+
+.mastery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.mastery-card {
+  padding: 0.85rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-subtle);
+}
+
+.progress-bar-bg {
+  height: 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  overflow: hidden;
+  margin-top: 0.45rem;
+  border: 1px solid var(--line);
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.mistake-item {
+  padding: 0.75rem 0.9rem;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-subtle);
+  margin-bottom: 0.55rem;
+  font-size: 0.9rem;
+}
+
+/* Modal Reference Sheet */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 50;
+}
+
+.modal-card {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  max-width: 860px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 1.2rem;
+}
+
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  margin-top: 0.65rem;
+}
+
+.ref-table th, .ref-table td {
+  border: 1px solid var(--line);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.ref-table th {
+  background: var(--surface-subtle);
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <button id="btn-home" class="tool-btn hidden" type="button" title="Басты мәзірге оралу">← Мәзір</button>
+        <h1 class="brand-title">Функция зертханасы</h1>
+        <span class="grade-pill">7-сынып • Алгебра</span>
+      </div>
+      <div class="toolbar-actions">
+        <button id="btn-cheatsheet" class="tool-btn" type="button">Анықтама кестесі</button>
+        <button id="btn-lock-ref" class="tool-btn" type="button" title="Жарыс кезінде анықтаманы жасыру/ашу">Анықтама ашық</button>
+        <button id="btn-board-scale" class="tool-btn" type="button" title="Интербелсенді тақтаға арналған ірі қаріп">Ірі қаріп</button>
+        <button id="btn-theme" class="tool-btn" type="button">Түнгі режим</button>
+        <button id="btn-sound" class="tool-btn active" type="button">Дыбыс: Қосулы</button>
+      </div>
+    </header>
+
+    <!-- Live Status & Score Strip -->
+    <section id="status-strip" class="status-strip hidden" aria-live="polite">
+      <div class="stage-indicator">
+        <span id="status-stage-name">1-кезең: График мергені</span>
+        <span id="status-round-count" class="round-counter">1 / 6 раунд</span>
+      </div>
+      <div id="status-score-area" class="team-board"></div>
+    </section>
+
+    <!-- LOBBY SCREEN -->
+    <main id="screen-lobby" class="lobby-grid">
+      <section class="panel">
+        <h2 class="hero-heading">Функция графиктері мен қасиеттерін зерттеп, сынақтан өт!</h2>
+        <p class="hero-lead">
+          7-сынып алгебра курсындағы үш негізгі функцияның графигін координаталық жазықтықта құрастыр, қасиеттерін анықта және блиц-есептерде жылдамдығыңды тексер.
+        </p>
+
+        <div class="formula-trio">
+          <span class="formula-badge ax2"><span class="math-expr"><i>y</i> = <i>ax</i><sup>2</sup></span> (парабола)</span>
+          <span class="formula-badge ax3"><span class="math-expr"><i>y</i> = <i>ax</i><sup>3</sup></span> (кубтық парабола)</span>
+          <span class="formula-badge inv"><span class="math-expr"><i>y</i> = <span class="math-frac"><span class="num"><i>k</i></span><span class="den"><i>x</i></span></span></span>, <i>k</i> ≠ 0 (гипербола)</span>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="Ойын режимі">
+          <button id="mode-solo-btn" class="mode-tab selected" type="button">Жеке миссия (1 оқушы)</button>
+          <button id="mode-team-btn" class="mode-tab" type="button">Командалық сайыс (2–3 топ)</button>
+        </div>
+
+        <div id="team-setup-box" class="team-setup-box hidden">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+            <strong style="font-size:0.9rem;">Қатысатын топтар саны:</strong>
+            <div style="display:flex; gap:0.4rem;">
+              <button id="team-count-2" class="tool-btn active" type="button">2 топ</button>
+              <button id="team-count-3" class="tool-btn" type="button">3 топ</button>
+            </div>
+          </div>
+          <div id="team-name-inputs" class="team-inputs">
+            <input id="team-input-0" type="text" value="Парабола" maxlength="20" aria-label="1-топ атауы" />
+            <input id="team-input-1" type="text" value="Гипербола" maxlength="20" aria-label="2-топ атауы" />
+            <input id="team-input-2" class="hidden" type="text" value="Куб" maxlength="20" aria-label="3-топ атауы" />
+          </div>
+        </div>
+
+        <button id="btn-start-full" class="primary-btn" type="button">Толық миссияны бастау (3 кезең)</button>
+
+        <div class="stage-cards">
+          <button id="btn-start-s1" class="stage-card-btn" type="button">
+            <strong>1-кезең: График мергені</strong>
+            <span>Коэффициентті слайдермен реттеп, нысана нүктелерден өткіз</span>
+          </button>
+          <button id="btn-start-s2" class="stage-card-btn" type="button">
+            <strong>2-кезең: Қасиеттер детективі</strong>
+            <span>Функция төлқұжатын толтыр және жалған тұжырымды тап</span>
+          </button>
+          <button id="btn-start-s3" class="stage-card-btn" type="button">
+            <strong>3-кезең: Блиц-дуэль</strong>
+            <span>Мәндер кестесі мен белгісіз a, k коэффициенттерін жылдам есепте</span>
+          </button>
+          <button id="btn-open-sandbox" class="stage-card-btn" type="button">
+            <strong>Еркін зертхана (Мұғалімге)</strong>
+            <span>Үш функцияны қатар сызып, сабақта салыстырып көрсету</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.65rem; flex-wrap:wrap;">
+          <strong style="font-size:0.95rem;">Үлгі координаталық жазықтық</strong>
+          <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+            <button data-demo="all" class="tool-btn active demo-filter-btn" type="button">Барлығы</button>
+            <button data-demo="ax2" class="tool-btn demo-filter-btn" type="button">y = x²</button>
+            <button data-demo="ax3" class="tool-btn demo-filter-btn" type="button">y = x³</button>
+            <button data-demo="inv" class="tool-btn demo-filter-btn" type="button">y = 4/x</button>
+          </div>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="canvas-lobby"></canvas>
+        </div>
+        <p class="canvas-caption">Курсорды (немесе саусақты) жазықтық үстімен жүргізіп, нүкте координаталарын көре аласың.</p>
+      </section>
+    </main>
+
+    <!-- STAGE 1: GRAPH SNIPER -->
+    <section id="screen-stage1" class="play-grid hidden">
+      <div class="panel">
+        <div class="canvas-frame">
+          <canvas id="canvas-stage1"></canvas>
+        </div>
+        <p class="canvas-caption">Сары нүктелер — нысаналар. Графигің барлық нысанадан дәл өтуі керек!</p>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+          <h2 style="margin:0; font-size:1.2rem;">Нысана нүктелерден өтетін функцияны құрастыр</h2>
+          <button id="btn-s1-hint" class="tool-btn" type="button">Кеңес алу</button>
+        </div>
+        <p id="s1-targets-text" style="margin:0.5rem 0 0.75rem; color:var(--ink-muted); font-weight:600;"></p>
+
+        <div id="s1-hint-box" class="feedback-banner hint hidden"></div>
+
+        <label style="font-weight:700; font-size:0.9rem; display:block;">1. Функция түрін таңда:</label>
+        <div class="func-type-grid">
+          <button data-ftype="ax2" class="func-type-btn active-ax2" type="button">
+            <span class="math-expr"><i>y</i> = <i>ax</i><sup>2</sup></span>
+          </button>
+          <button data-ftype="ax3" class="func-type-btn" type="button">
+            <span class="math-expr"><i>y</i> = <i>ax</i><sup>3</sup></span>
+          </button>
+          <button data-ftype="inv" class="func-type-btn" type="button">
+            <span class="math-expr"><i>y</i> = <span class="math-frac"><span class="num"><i>k</i></span><span class="den"><i>x</i></span></span></span>
+          </button>
+        </div>
+
+        <div class="coeff-box">
+          <div class="coeff-header">
+            <span id="s1-param-label" style="font-weight:700; font-size:0.92rem;">2. Коэффициент мәні (a ≠ 0):</span>
+            <span id="s1-live-formula" class="live-formula-pill"></span>
+          </div>
+          <div class="stepper-row">
+            <button id="btn-s1-minus" class="step-btn" type="button" aria-label="Коэффициентті азайту">−</button>
+            <input id="s1-slider" class="coeff-slider" type="range" min="0" max="7" step="1" value="5" aria-label="Коэффициент слайдері" />
+            <button id="btn-s1-plus" class="step-btn" type="button" aria-label="Коэффициентті көбейту">+</button>
+          </div>
+          <div id="s1-coeff-chips" class="coeff-chips"></div>
+        </div>
+
+        <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+          <button id="btn-s1-fire" class="primary-btn" type="button" style="flex:1;">Графикті тексеру!</button>
+          <button id="btn-s1-next" class="primary-btn hidden" type="button" style="flex:1;">Келесі раунд</button>
+        </div>
+
+        <div id="s1-feedback" class="feedback-banner hidden"></div>
+      </div>
+    </section>
+
+    <!-- STAGE 2: PROPERTIES DETECTIVE -->
+    <section id="screen-stage2" class="play-grid hidden">
+      <div class="panel">
+        <div class="canvas-frame">
+          <canvas id="canvas-stage2"></canvas>
+        </div>
+        <p id="s2-canvas-note" class="canvas-caption"></p>
+      </div>
+
+      <div class="panel">
+        <h2 id="s2-heading" style="margin:0 0 0.45rem; font-size:1.22rem;"></h2>
+        <div id="s2-formula-banner" style="font-size:1.35rem; margin-bottom:0.85rem;"></div>
+
+        <div id="s2-passport-container" class="hidden">
+          <div id="s2-passport-fields"></div>
+          <button id="btn-s2-submit-passport" class="primary-btn" type="button">Төлқұжатты тексеру</button>
+        </div>
+
+        <div id="s2-lie-container" class="hidden">
+          <p style="margin:0 0 0.5rem; color:var(--ink-muted); font-size:0.92rem;">Төмендегі 4 пікірдің 3-еуі дұрыс, ал <b>1-еуі қате</b>. Қате тұжырымды басып әшкереле:</p>
+          <div id="s2-statements-list" class="statement-list"></div>
+        </div>
+
+        <div id="s2-feedback" class="feedback-banner hidden"></div>
+        <button id="btn-s2-next" class="primary-btn hidden" type="button" style="margin-top:0.8rem;">Келесі тапсырма</button>
+      </div>
+    </section>
+
+    <!-- STAGE 3: BLITZ DUEL -->
+    <section id="screen-stage3" class="play-grid hidden">
+      <div class="panel">
+        <div class="canvas-frame">
+          <canvas id="canvas-stage3"></canvas>
+        </div>
+        <p id="s3-canvas-note" class="canvas-caption"></p>
+      </div>
+
+      <div class="panel">
+        <div class="timer-bar-row">
+          <strong id="s3-timer-label" style="min-width:3.8rem;">20 сек</strong>
+          <div class="timer-track">
+            <div id="s3-timer-fill" class="timer-fill" style="width:100%;"></div>
+          </div>
+          <button id="btn-s3-pause" class="tool-btn" type="button">Пауза</button>
+        </div>
+
+        <div id="s3-prompt" style="font-size:1.08rem; font-weight:600; line-height:1.45;"></div>
+
+        <div id="s3-options" class="blitz-options"></div>
+
+        <div id="s3-feedback" class="feedback-banner hidden"></div>
+        <button id="btn-s3-next" class="primary-btn hidden" type="button" style="margin-top:0.8rem;">Келесі сұрақ</button>
+      </div>
+    </section>
+
+    <!-- SANDBOX: TEACHER LAB -->
+    <section id="screen-sandbox" class="sandbox-grid hidden">
+      <div class="panel">
+        <div class="canvas-frame">
+          <canvas id="canvas-sandbox"></canvas>
+        </div>
+        <p class="canvas-caption">Сабақта функцияларды қатар қосып, коэффициенттің графикке қалай әсер ететінін салыстырыңыз.</p>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin:0 0 0.7rem; font-size:1.22rem;">Еркін зертхана (Салыстыру тақтасы)</h2>
+        <div id="sandbox-controls"></div>
+        <div style="overflow-x:auto; margin-top:0.85rem;">
+          <strong style="font-size:0.9rem; display:block; margin-bottom:0.35rem;">Мәндер кестесі (таңдалған функциялар үшін):</strong>
+          <table id="sandbox-table" class="ref-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUMMARY SCREEN -->
+    <section id="screen-summary" class="panel hidden" style="max-width:880px; margin:0 auto;">
+      <div style="text-align:center; padding:0.4rem 0 1rem; border-bottom:1px solid var(--line);">
+        <div id="sum-stars" style="font-size:2.1rem; color:var(--amber); letter-spacing:0.2rem;">★ ★ ★</div>
+        <h2 id="sum-title" style="margin:0.3rem 0; font-size:1.6rem;">Функция шебері!</h2>
+        <p id="sum-subtitle" style="margin:0; color:var(--ink-muted); font-weight:600;"></p>
+      </div>
+
+      <div id="sum-team-podium" class="mastery-grid hidden"></div>
+
+      <h3 style="font-size:1.05rem; margin:1.1rem 0 0.4rem;">Функция түрлері бойынша меңгеру деңгейі:</h3>
+      <div id="sum-mastery-grid" class="mastery-grid"></div>
+
+      <div id="sum-mistakes-section" style="margin-top:1.1rem;">
+        <h3 style="font-size:1.05rem; margin:0 0 0.5rem;">Қатемен жұмыс (талдау):</h3>
+        <div id="sum-mistakes-list"></div>
+      </div>
+
+      <div style="display:flex; gap:0.7rem; flex-wrap:wrap; margin-top:1.25rem;">
+        <button id="btn-play-again" class="primary-btn" type="button" style="flex:1;">Жаңа есептермен қайта ойнау</button>
+        <button id="btn-back-lobby" class="tool-btn" type="button" style="padding:0.8rem 1.2rem;">Басты мәзірге оралу</button>
+      </div>
+    </section>
+
+    <!-- REFERENCE SHEET MODAL -->
+    <div id="modal-cheatsheet" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ref-modal-title">
+      <div class="modal-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.5rem;">
+          <h2 id="ref-modal-title" style="margin:0; font-size:1.2rem;">7-сынып: Функциялар мен олардың қасиеттері</h2>
+          <button id="btn-close-cheatsheet" class="tool-btn" type="button">Жабу ✕</button>
+        </div>
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>Қасиеті</th>
+              <th><span class="math-expr"><i>y</i> = <i>ax</i><sup>2</sup></span> (<i>a</i> ≠ 0)</th>
+              <th><span class="math-expr"><i>y</i> = <i>ax</i><sup>3</sup></span> (<i>a</i> ≠ 0)</th>
+              <th><span class="math-expr"><i>y</i> = <span class="math-frac"><span class="num"><i>k</i></span><span class="den"><i>x</i></span></span></span> (<i>k</i> ≠ 0)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>График атауы</b></td>
+              <td>Парабола</td>
+              <td>Кубтық парабола</td>
+              <td>Гипербола (екі тармақ)</td>
+            </tr>
+            <tr>
+              <td><b>Анықталу облысы (<i>x</i>)</b></td>
+              <td><i>x</i> — кез келген сан</td>
+              <td><i>x</i> — кез келген сан</td>
+              <td><i>x</i> ≠ 0 (0-ден басқа сандар)</td>
+            </tr>
+            <tr>
+              <td><b>Мәндер жиыны (<i>y</i>)</b></td>
+              <td><i>a</i> &gt; 0 болса: <i>y</i> ≥ 0<br/><i>a</i> &lt; 0 болса: <i>y</i> ≤ 0</td>
+              <td><i>y</i> — кез келген сан</td>
+              <td><i>y</i> ≠ 0 (0-ден басқа сандар)</td>
+            </tr>
+            <tr>
+              <td><b>Ширектері</b></td>
+              <td><i>a</i> &gt; 0: I және II (тармағы жоғары)<br/><i>a</i> &lt; 0: III және IV (тармағы төмен)</td>
+              <td><i>a</i> &gt; 0: I және III ширек<br/><i>a</i> &lt; 0: II және IV ширек</td>
+              <td><i>k</i> &gt; 0: I және III ширек<br/><i>k</i> &lt; 0: II және IV ширек</td>
+            </tr>
+            <tr>
+              <td><b>Симметриясы</b></td>
+              <td><i>Oy</i> осіне қатысты симметриялы</td>
+              <td>(0; 0) нүктесіне қатысты симметриялы</td>
+              <td>(0; 0) нүктесіне қатысты симметриялы</td>
+            </tr>
+            <tr>
+              <td><b>Өсу және кемуі</b></td>
+              <td><i>a</i> &gt; 0: <i>x</i> ≤ 0 кемиді, <i>x</i> ≥ 0 өседі<br/><i>a</i> &lt; 0: <i>x</i> ≤ 0 өседі, <i>x</i> ≥ 0 кемиді</td>
+              <td><i>a</i> &gt; 0: барлық <i>x</i>-те өседі<br/><i>a</i> &lt; 0: барлық <i>x</i>-те кемиді</td>
+              <td><i>k</i> &gt; 0: <i>x</i> &lt; 0 және <i>x</i> &gt; 0 әр бөлігінде кемиді<br/><i>k</i> &gt; 0 емес (<i>k</i> &lt; 0): әр бөлігінде өседі</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>(function () {
+'use strict';
+// --- src/math-engine.js ---
+const COEFF_SETS = {
+  ax2: [-3, -2, -1, -0.5, 0.5, 1, 2, 3],
+  ax3: [-2, -1, -0.5, 0.5, 1, 2],
+  inv: [-12, -8, -6, -4, -3, -2, 2, 3, 4, 6, 8, 12]
+};
+const STAGE1_COEFF_SETS = {
+  ax2: [-3, -2, -1, -0.5, 0.5, 1, 2, 3],
+  ax3: [-1, -0.5, 0.5, 1],
+  inv: [-8, -6, -4, -3, -2, 2, 3, 4, 6, 8]
+};
+function formatNumKz(n) {
+  if (Object.is(n, -0)) return '0';
+  const rounded = Math.round(n * 1000) / 1000;
+  return String(rounded).replace('.', ',');
+}
+function evalFunc(type, coeff, x) {
+  if (!coeff || Number.isNaN(coeff) || Number.isNaN(x)) return null;
+  if (type === 'ax2') {
+    const val = coeff * x * x;
+    return Object.is(val, -0) ? 0 : Math.round(val * 1e6) / 1e6;
+  }
+  if (type === 'ax3') {
+    const val = coeff * x * x * x;
+    return Object.is(val, -0) ? 0 : Math.round(val * 1e6) / 1e6;
+  }
+  if (type === 'inv') {
+    if (Math.abs(x) < 1e-9) return null;
+    const val = coeff / x;
+    return Object.is(val, -0) ? 0 : Math.round(val * 1e6) / 1e6;
+  }
+  throw new Error(`Unknown function type: ${type}`);
+}
+function formatFormulaText(type, coeff) {
+  if (type === 'ax2' || type === 'ax3') {
+    const sup = type === 'ax2' ? 'x²' : 'x³';
+    if (coeff === 1) return `y = ${sup}`;
+    if (coeff === -1) return `y = -${sup}`;
+    return `y = ${formatNumKz(coeff)}${sup}`;
+  }
+  if (type === 'inv') {
+    if (coeff < 0) return `y = -${formatNumKz(Math.abs(coeff))}/x`;
+    return `y = ${formatNumKz(coeff)}/x`;
+  }
+  throw new Error(`Unknown function type: ${type}`);
+}
+function formatFormulaHTML(type, coeff) {
+  if (type === 'ax2' || type === 'ax3') {
+    const pow = type === 'ax2' ? '2' : '3';
+    let prefix = '';
+    if (coeff === 1) prefix = '';
+    else if (coeff === -1) prefix = '−';
+    else if (coeff < 0) prefix = `−${formatNumKz(Math.abs(coeff))}`;
+    else prefix = formatNumKz(coeff);
+    return `<span class="math-expr"><i>y</i> = ${prefix}<i>x</i><sup>${pow}</sup></span>`;
+  }
+  if (type === 'inv') {
+    const sign = coeff < 0 ? '−' : '';
+    const num = formatNumKz(Math.abs(coeff));
+    return `<span class="math-expr"><i>y</i> = ${sign}<span class="math-frac"><span class="num">${num}</span><span class="den"><i>x</i></span></span></span>`;
+  }
+  throw new Error(`Unknown function type: ${type}`);
+}
+function getFunctionProperties(type, coeff) {
+  const pos = coeff > 0;
+  if (type === 'ax2') {
+    return {
+      graphName: 'Парабола',
+      domain: 'x — кез келген сан',
+      range: pos ? 'y ≥ 0' : 'y ≤ 0',
+      quadrants: pos ? 'I және II ширек' : 'III және IV ширек',
+      branchDir: pos ? 'Тармақтары жоғары бағытталған' : 'Тармақтары төмен бағытталған',
+      symmetry: 'Oy осіне қатысты симметриялы',
+      oppositeXRule: 'Қарама-қарсы x мәндерінде y мәндері бірдей',
+      monotonicity: pos
+        ? 'x ≤ 0 болғанда кемиді, x ≥ 0 болғанда өседі'
+        : 'x ≤ 0 болғанда өседі, x ≥ 0 болғанда кемиді',
+      passesOrigin: true,
+      originNote: 'Координаталар басы (0; 0) — парабола төбесі'
+    };
+  }
+  if (type === 'ax3') {
+    return {
+      graphName: 'Кубтық парабола',
+      domain: 'x — кез келген сан',
+      range: 'y — кез келген сан',
+      quadrants: pos ? 'I және III ширек' : 'II және IV ширек',
+      branchDir: pos ? 'Солдан оңға қарай жоғары өрлейді' : 'Солдан оңға қарай төмен түседі',
+      symmetry: 'Координаталар басы (0; 0) нүктесіне қатысты симметриялы',
+      oppositeXRule: 'Қарама-қарсы x мәндерінде y мәндері де қарама-қарсы',
+      monotonicity: pos
+        ? 'Барлық x мәндерінде өседі'
+        : 'Барлық x мәндерінде кемиді',
+      passesOrigin: true,
+      originNote: 'Координаталар басы (0; 0) арқылы өтеді'
+    };
+  }
+  if (type === 'inv') {
+    return {
+      graphName: 'Гипербола',
+      domain: 'x ≠ 0 (0-ден басқа сандар)',
+      range: 'y ≠ 0 (0-ден басқа сандар)',
+      quadrants: pos ? 'I және III ширек' : 'II және IV ширек',
+      branchDir: 'Екі бөлек тармақтан тұрады, осьтерді қимайды',
+      symmetry: 'Координаталар басы (0; 0) нүктесіне қатысты симметриялы',
+      oppositeXRule: 'Қарама-қарсы x мәндерінде y мәндері де қарама-қарсы',
+      monotonicity: pos
+        ? 'x < 0 және x > 0 әр бөлігінде кемиді'
+        : 'x < 0 және x > 0 әр бөлігінде өседі',
+      passesOrigin: false,
+      originNote: '(0; 0) нүктесі арқылы өтпейді, координата осьтерін қимайды'
+    };
+  }
+  throw new Error(`Unknown function type: ${type}`);
+}
+function sampleCurveSegments(type, coeff, minX = -8, maxX = 8, minY = -9.5, maxY = 9.5, step = 0.04) {
+  if (type === 'inv') {
+    const left = [];
+    const right = [];
+    const minAbsX = Math.max(0.08, Math.abs(coeff) / (maxY * 1.4));
+    for (let x = minX; x <= -minAbsX + 1e-9; x += step) {
+      const y = evalFunc('inv', coeff, x);
+      if (y !== null && y >= minY && y <= maxY) left.push({ x, y });
+    }
+    const exactLeftX = -Math.abs(coeff) / maxY;
+    if (exactLeftX >= minX && exactLeftX <= -0.05) {
+      const yEdge = evalFunc('inv', coeff, exactLeftX);
+      if (yEdge !== null && (left.length === 0 || Math.abs(left[left.length - 1].x - exactLeftX) > 0.01)) {
+        left.push({ x: exactLeftX, y: yEdge });
+      }
+    }
+    const exactRightX = Math.abs(coeff) / maxY;
+    if (exactRightX <= maxX && exactRightX >= 0.05) {
+      const yEdge = evalFunc('inv', coeff, exactRightX);
+      if (yEdge !== null) right.push({ x: exactRightX, y: yEdge });
+    }
+    for (let x = minAbsX; x <= maxX + 1e-9; x += step) {
+      const y = evalFunc('inv', coeff, x);
+      if (y !== null && y >= minY && y <= maxY) {
+        if (right.length === 0 || x > right[right.length - 1].x + 0.005) {
+          right.push({ x, y });
+        }
+      }
+    }
+    return [left, right].filter((seg) => seg.length >= 2);
+  }
+
+  const segments = [];
+  let current = [];
+  for (let x = minX; x <= maxX + 1e-9; x += step) {
+    const cleanX = Math.abs(x) < 1e-9 ? 0 : x;
+    const y = evalFunc(type, coeff, cleanX);
+    if (y !== null && y >= minY && y <= maxY) {
+      current.push({ x: cleanX, y });
+    } else if (current.length > 0) {
+      if (current.length >= 2) segments.push(current);
+      current = [];
+    }
+  }
+  if (current.length >= 2) segments.push(current);
+  return segments;
+}
+function snapCoeffForType(type, currentCoeff, useStage1Set = false) {
+  const list = (useStage1Set ? STAGE1_COEFF_SETS : COEFF_SETS)[type];
+  if (!list || list.length === 0) return 1;
+  if (!currentCoeff || currentCoeff === 0) {
+    const posOptions = list.filter((v) => v > 0);
+    return posOptions[0];
+  }
+  const sameSign = list.filter((v) => Math.sign(v) === Math.sign(currentCoeff));
+  const pool = sameSign.length > 0 ? sameSign : list;
+  let best = pool[0];
+  let bestDiff = Math.abs(pool[0] - currentCoeff);
+  for (const v of pool) {
+    const d = Math.abs(v - currentCoeff);
+    if (d < bestDiff) {
+      best = v;
+      bestDiff = d;
+    }
+  }
+  return best;
+}
+
+
+// --- src/question-generators.js ---
+
+function pick(arr, rng = Math.random) {
+  return arr[Math.floor(rng() * arr.length)];
+}
+
+function shuffle(arr, rng = Math.random) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function formatPoint(label, x, y) {
+  return `${label}(${formatNumKz(x)}; ${formatNumKz(y)})`;
+}
+
+function buildStage1TargetPoints(type, coeff) {
+  if (type === 'ax2') {
+    const absA = Math.abs(coeff);
+    let xs;
+    if (absA === 3) xs = [-1, 1];
+    else if (absA === 2) xs = [-2, 1, 2];
+    else if (absA === 1) xs = [-2, 1, 2];
+    else xs = [-4, -2, 2]; // |a| === 0.5
+    const labels = ['A', 'B', 'C'];
+    return xs.map((x, idx) => ({
+      label: labels[idx],
+      x,
+      y: evalFunc('ax2', coeff, x)
+    }));
+  }
+
+  if (type === 'ax3') {
+    const absA = Math.abs(coeff);
+    const xs = absA === 1 ? [-2, 1, 2] : [-2, 1, 2];
+    const labels = ['A', 'B', 'C'];
+    return xs.map((x, idx) => ({
+      label: labels[idx],
+      x,
+      y: evalFunc('ax3', coeff, x)
+    }));
+  }
+
+  if (type === 'inv') {
+    const absK = Math.abs(coeff);
+    const mapX = {
+      8: [-4, 2, 4],
+      6: [-3, 2, 3],
+      4: [-2, 1, 4],
+      3: [-3, 1, 3],
+      2: [-2, 1, 2]
+    };
+    const xs = mapX[absK] || [-2, 2];
+    const labels = ['A', 'B', 'C'];
+    return xs.map((x, idx) => ({
+      label: labels[idx],
+      x,
+      y: evalFunc('inv', coeff, x)
+    }));
+  }
+  throw new Error(`Unknown type ${type}`);
+}
+function generateStage1Rounds(count = 6, rng = Math.random) {
+  const baseTypes = [];
+  const typesCycle = ['ax2', 'inv', 'ax3'];
+  for (let i = 0; i < count; i++) {
+    baseTypes.push(typesCycle[i % 3]);
+  }
+  const orderedTypes = shuffle(baseTypes, rng);
+  const usedPairs = new Set();
+  const rounds = [];
+
+  for (const targetType of orderedTypes) {
+    const pool = STAGE1_COEFF_SETS[targetType];
+    const candidates = shuffle(pool, rng);
+    let chosenCoeff = candidates[0];
+    for (const c of candidates) {
+      const key = `${targetType}:${c}`;
+      if (!usedPairs.has(key)) {
+        chosenCoeff = c;
+        usedPairs.add(key);
+        break;
+      }
+    }
+    const points = buildStage1TargetPoints(targetType, chosenCoeff);
+    const props = getFunctionProperties(targetType, chosenCoeff);
+    rounds.push({
+      stage: 1,
+      targetType,
+      targetCoeff: chosenCoeff,
+      points,
+      hintText: `Кеңес: нысана нүктелер ${props.quadrants} ішінде жатыр. Алдымен функция түрін (${props.graphName.toLowerCase()}), содан соң x = ${formatNumKz(points[1].x)} болғанда y = ${formatNumKz(points[1].y)} шығатын коэффициентті таңда!`,
+      formulaHTML: formatFormulaHTML(targetType, chosenCoeff),
+      formulaText: formatFormulaText(targetType, chosenCoeff)
+    });
+  }
+  return rounds;
+}
+function checkStage1Attempt(round, chosenType, chosenCoeff) {
+  const hitPoints = [];
+  let missedPoint = null;
+  for (const pt of round.points) {
+    const actualY = evalFunc(chosenType, chosenCoeff, pt.x);
+    if (actualY !== null && Math.abs(actualY - pt.y) < 1e-6) {
+      hitPoints.push(pt);
+    } else if (!missedPoint) {
+      missedPoint = { ...pt, actualY };
+    }
+  }
+  const passed = hitPoints.length === round.points.length && chosenType === round.targetType && chosenCoeff === round.targetCoeff;
+
+  if (passed) {
+    const checkPt = round.points[0];
+    return {
+      passed: true,
+      hitPoints,
+      missedPoint: null,
+      explanationHTML: `Дәл тиді! ${formatFormulaHTML(round.targetType, round.targetCoeff)} графигі барлық нысана нүктелерден өтеді (мысалы, <i>x</i> = ${formatNumKz(checkPt.x)} болғанда <i>y</i> = ${formatNumKz(checkPt.y)}).`
+    };
+  }
+
+  const chosenFormula = formatFormulaHTML(chosenType, chosenCoeff);
+  const actualStr = missedPoint.actualY === null ? 'анықталмаған' : formatNumKz(missedPoint.actualY);
+  let typeAdvice = '';
+  if (chosenType !== round.targetType) {
+    const targetProps = getFunctionProperties(round.targetType, round.targetCoeff);
+    typeAdvice = ` Нысана нүктелердің орналасуына қара: бұл <b>${targetProps.graphName.toLowerCase()}</b> болуы керек.`;
+  }
+  return {
+    passed: false,
+    hitPoints,
+    missedPoint,
+    explanationHTML: `Сен таңдаған ${chosenFormula} формуласында <i>x</i> = ${formatNumKz(missedPoint.x)} болғанда <i>y</i> = ${actualStr} шығады, ал нысана нүкте — <b>${formatPoint(missedPoint.label, missedPoint.x, missedPoint.y)}</b>.${typeAdvice}`
+  };
+}
+
+function buildPassportRound(type, coeff, rng) {
+  const props = getFunctionProperties(type, coeff);
+  const thirdFieldPool = [
+    {
+      id: 'symmetry',
+      label: 'Симметриясы',
+      correctAnswer: props.symmetry,
+      options: [
+        'Oy осіне қатысты симметриялы',
+        'Координаталар басы (0; 0) нүктесіне қатысты симметриялы',
+        'Тек Ox осіне қатысты симметриялы'
+      ]
+    },
+    {
+      id: 'range',
+      label: 'Мәндер жиыны (y мәндері)',
+      correctAnswer: props.range,
+      options: shuffle([
+        'y ≥ 0',
+        'y ≤ 0',
+        'y — кез келген сан',
+        'y ≠ 0 (0-ден басқа сандар)'
+      ], rng)
+    },
+    {
+      id: 'origin',
+      label: '(0; 0) нүктесі арқылы өтуі',
+      correctAnswer: props.passesOrigin ? 'Иә, (0; 0) нүктесі арқылы өтеді' : 'Жоқ, осьтерді қимайды',
+      options: [
+        'Иә, (0; 0) нүктесі арқылы өтеді',
+        'Жоқ, осьтерді қимайды'
+      ]
+    }
+  ];
+
+  const chosenThird = pick(thirdFieldPool, rng);
+
+  const fields = [
+    {
+      id: 'graphName',
+      label: 'График атауы',
+      correctAnswer: props.graphName,
+      options: ['Парабола', 'Кубтық парабола', 'Гипербола']
+    },
+    {
+      id: 'quadrants',
+      label: 'Орналасу ширектері',
+      correctAnswer: props.quadrants,
+      options: [
+        'I және II ширек',
+        'III және IV ширек',
+        'I және III ширек',
+        'II және IV ширек'
+      ]
+    },
+    chosenThird
+  ];
+
+  return {
+    stage: 2,
+    kind: 'passport',
+    targetType: type,
+    targetCoeff: coeff,
+    showGraph: rng() < 0.5,
+    formulaHTML: formatFormulaHTML(type, coeff),
+    formulaText: formatFormulaText(type, coeff),
+    fields,
+    explanationHTML: `${formatFormulaHTML(type, coeff)} — графигі <b>${props.graphName.toLowerCase()}</b>, ${props.quadrants}те орналасады (${props.symmetry.toLowerCase()}, ${props.range}).`
+  };
+}
+
+function buildFindLieRound(type, coeff, rng) {
+  const props = getFunctionProperties(type, coeff);
+  const sampleX = type === 'inv'
+    ? pick([2, -2, 1, -1].filter((x) => Number.isInteger(coeff / x)), rng) || 2
+    : pick([-2, 2, -1], rng);
+  const sampleY = evalFunc(type, coeff, sampleX);
+
+  const trueStatements = [
+    `Графигі — ${props.graphName.toLowerCase()}, ${props.quadrants}те орналасады.`,
+    `A(${formatNumKz(sampleX)}; ${formatNumKz(sampleY)}) нүктесі осы функцияның графигіне тиісті.`,
+    props.symmetry + '.',
+    `Анықталу облысы: ${props.domain}.`,
+    `Өсу-кемуі: ${props.monotonicity}.`
+  ];
+
+  const wrongQuad = props.quadrants === 'I және II ширек'
+    ? 'III және IV ширек'
+    : props.quadrants === 'III және IV ширек'
+      ? 'I және II ширек'
+      : props.quadrants === 'I және III ширек'
+        ? 'II және IV ширек'
+        : 'I және III ширек';
+
+  const wrongY = sampleY === 0 ? 4 : -sampleY;
+  // Make sure wrongY is actually false! (For ax2, -sampleY has opposite sign so since sampleY != 0 it's strictly false! For ax3/inv, at same sampleX, -sampleY != sampleY since sampleY != 0!)
+  const lieCandidates = [
+    {
+      text: `Графигі ${wrongQuad}те орналасады.`,
+      reason: `Коэффициент ${formatNumKz(coeff)} ${coeff > 0 ? '> 0' : '< 0'} болғандықтан, график ${props.quadrants}те орналасады.`
+    },
+    {
+      text: `M(${formatNumKz(sampleX)}; ${formatNumKz(wrongY)}) нүктесі осы функцияның графигіне тиісті.`,
+      reason: `<i>x</i> = ${formatNumKz(sampleX)} мәнін формулаға қойсақ, <i>y</i> = ${formatNumKz(sampleY)} шығады (${formatNumKz(wrongY)} емес!).`
+    }
+  ];
+
+  if (type === 'inv') {
+    lieCandidates.push({
+      text: 'Графигі координаталар басы (0; 0) нүктесі арқылы өтеді.',
+      reason: 'Гиперболада 0-ге бөлуге болмайды (x ≠ 0), сондықтан ол (0; 0) нүктесінен өтпейді және осьтерді қимайды.'
+    });
+  } else if (type === 'ax2') {
+    lieCandidates.push({
+      text: coeff > 0 ? 'Парабола тармақтары төмен бағытталған.' : 'Парабола тармақтары жоғары бағытталған.',
+      reason: `a = ${formatNumKz(coeff)} ${coeff > 0 ? '> 0 болғандықтан тармақтары жоғары' : '< 0 болғандықтан тармақтары төмен'} бағытталады.`
+    });
+  } else if (type === 'ax3') {
+    lieCandidates.push({
+      text: coeff > 0 ? 'Функция барлық x мәндерінде кемиді.' : 'Функция барлық x мәндерінде өседі.',
+      reason: `a = ${formatNumKz(coeff)} ${coeff > 0 ? '> 0 болғандықтан кубтық парабола барлық x мәндерінде өседі.' : '< 0 болғандықтан барлық x мәндерінде кемиді.'}`
+    });
+  }
+
+  const chosenLie = pick(lieCandidates, rng);
+  const pickedTrues = shuffle(trueStatements, rng).slice(0, 3).map((t) => ({
+    text: t,
+    isLie: false
+  }));
+
+  const statements = shuffle([
+    ...pickedTrues,
+    { text: chosenLie.text, isLie: true }
+  ], rng);
+
+  return {
+    stage: 2,
+    kind: 'find_lie',
+    targetType: type,
+    targetCoeff: coeff,
+    showGraph: false,
+    formulaHTML: formatFormulaHTML(type, coeff),
+    formulaText: formatFormulaText(type, coeff),
+    statements,
+    explanationHTML: `Жалған тұжырым: «${chosenLie.text}». ${chosenLie.reason}`
+  };
+}
+function generateStage2Rounds(count = 6, rng = Math.random) {
+  const typesCycle = ['ax2', 'ax3', 'inv'];
+  const rounds = [];
+  for (let i = 0; i < count; i++) {
+    const type = typesCycle[i % 3];
+    const coeff = pick(COEFF_SETS[type], rng);
+    const kind = i % 2 === 0 ? 'passport' : 'find_lie';
+    rounds.push(kind === 'passport' ? buildPassportRound(type, coeff, rng) : buildFindLieRound(type, coeff, rng));
+  }
+  return shuffle(rounds, rng);
+}
+
+function makeUniqueNumericOptions(correctVal, candidatePool, formatFn, rng) {
+  const set = new Map();
+  const corrLabel = formatFn(correctVal);
+  set.set(corrLabel, { label: corrLabel, value: correctVal, isCorrect: true });
+
+  for (const c of shuffle(candidatePool, rng)) {
+    if (set.size >= 4) break;
+    const lbl = formatFn(c);
+    if (!set.has(lbl)) {
+      set.set(lbl, { label: lbl, value: c, isCorrect: false });
+    }
+  }
+  let fallback = 1;
+  while (set.size < 4) {
+    const v = correctVal + fallback;
+    const lbl = formatFn(v);
+    if (!set.has(lbl)) set.set(lbl, { label: lbl, value: v, isCorrect: false });
+    fallback = fallback > 0 ? -fallback : -fallback + 1;
+  }
+
+  const shuffled = shuffle([...set.values()], rng);
+  const correctIndex = shuffled.findIndex((o) => o.isCorrect);
+  return { options: shuffled, correctIndex };
+}
+
+function buildBlitzFindCoeff(type, rng) {
+  const coeff = pick(COEFF_SETS[type], rng);
+  let x;
+  if (type === 'ax2') x = pick([-3, -2, 2, 3], rng);
+  else if (type === 'ax3') x = pick([-2, -1, 2], rng);
+  else {
+    const divisors = [-6, -4, -3, -2, 2, 3, 4, 6].filter((d) => Number.isInteger(coeff / d));
+    x = pick(divisors, rng) || 2;
+  }
+  const y = evalFunc(type, coeff, x);
+  const genericFormula = type === 'ax2'
+    ? '<span class="math-expr"><i>y</i> = <i>ax</i><sup>2</sup></span>'
+    : type === 'ax3'
+      ? '<span class="math-expr"><i>y</i> = <i>ax</i><sup>3</sup></span>'
+      : '<span class="math-expr"><i>y</i> = <span class="math-frac"><span class="num"><i>k</i></span><span class="den"><i>x</i></span></span></span>';
+  const paramName = type === 'inv' ? 'k' : 'a';
+
+  const distractors = [
+    -coeff,
+    coeff * 2,
+    y / x,
+    -y / x,
+    x * y,
+    -x * y,
+    coeff + 1,
+    coeff - 2
+  ].filter((n) => Number.isFinite(n) && n !== 0 && Math.abs(Math.round(n * 2) - n * 2) < 1e-6);
+
+  const { options, correctIndex } = makeUniqueNumericOptions(
+    coeff,
+    distractors,
+    (v) => `${paramName} = ${formatNumKz(v)}`,
+    rng
+  );
+
+  let stepCalc = '';
+  if (type === 'ax2') {
+    stepCalc = `${formatNumKz(y)} = <i>a</i> · (${formatNumKz(x)})<sup>2</sup> = ${formatNumKz(x * x)}<i>a</i> ⇒ <b><i>a</i> = ${formatNumKz(coeff)}</b>`;
+  } else if (type === 'ax3') {
+    stepCalc = `${formatNumKz(y)} = <i>a</i> · (${formatNumKz(x)})<sup>3</sup> = ${formatNumKz(x * x * x)}<i>a</i> ⇒ <b><i>a</i> = ${formatNumKz(coeff)}</b>`;
+  } else {
+    stepCalc = `<i>k</i> = <i>x</i> · <i>y</i> = (${formatNumKz(x)}) · (${formatNumKz(y)}) = <b>${formatNumKz(coeff)}</b>`;
+  }
+
+  return {
+    stage: 3,
+    subType: 'find_coeff',
+    targetType: type,
+    targetCoeff: coeff,
+    graphPreview: null,
+    promptHTML: `${genericFormula} функциясының графигі <b>M(${formatNumKz(x)}; ${formatNumKz(y)})</b> нүктесі арқылы өтеді. <b><i>${paramName}</i></b> коэффициентін тап:`,
+    options,
+    correctIndex,
+    explanationHTML: `Нүкте координаталарын орнына қоямыз: ${stepCalc}.`
+  };
+}
+
+function buildBlitzPointMembership(type, rng) {
+  const coeff = pick(COEFF_SETS[type], rng);
+  let x;
+  if (type === 'ax2') x = pick([-3, -2, 2, 3], rng);
+  else if (type === 'ax3') x = pick([-2, 2, -3, 3].filter((v) => Math.abs(evalFunc('ax3', coeff, v)) <= 27), rng);
+  else {
+    const divisors = [-6, -4, -3, -2, 2, 3, 4, 6].filter((d) => Number.isInteger(coeff / d));
+    x = pick(divisors, rng) || 2;
+  }
+  const y = evalFunc(type, coeff, x);
+  const correctPt = `(${formatNumKz(x)}; ${formatNumKz(y)})`;
+
+  const wrongPts = [
+    `(${formatNumKz(x)}; ${formatNumKz(-y)})`,
+    `(${formatNumKz(-x)}; ${formatNumKz(type === 'ax2' ? -y : y)})`,
+    `(${formatNumKz(x)}; ${formatNumKz(y + (y >= 0 ? 2 : -2))})`,
+    `(${formatNumKz(y)}; ${formatNumKz(x === y ? x + 1 : x)})`,
+    `(0; ${formatNumKz(coeff)})`
+  ].filter((lbl) => {
+    // Verify none of the distractors accidentally lie on the curve!
+    const m = lbl.match(/^\(([^;]+);\s*([^)]+)\)$/);
+    if (!m) return false;
+    const px = Number(m[1].replace(',', '.'));
+    const py = Number(m[2].replace(',', '.'));
+    const actual = evalFunc(type, coeff, px);
+    return actual === null || Math.abs(actual - py) > 1e-6;
+  });
+
+  const labels = ['A', 'B', 'C', 'D'];
+  const rawChoices = shuffle([
+    { coord: correctPt, isCorrect: true },
+    ...shuffle(wrongPts, rng).slice(0, 3).map((coord) => ({ coord, isCorrect: false }))
+  ], rng);
+
+  while (rawChoices.length < 4) {
+    const extraY = y + rawChoices.length * 3 + 1;
+    rawChoices.push({ coord: `(${formatNumKz(x)}; ${formatNumKz(extraY)})`, isCorrect: false });
+  }
+
+  const options = rawChoices.map((item, idx) => ({
+    label: `${labels[idx]}${item.coord}`,
+    isCorrect: item.isCorrect
+  }));
+  const correctIndex = options.findIndex((o) => o.isCorrect);
+
+  return {
+    stage: 3,
+    subType: 'point_membership',
+    targetType: type,
+    targetCoeff: coeff,
+    graphPreview: null,
+    promptHTML: `Қай нүкте ${formatFormulaHTML(type, coeff)} функциясының графигіне <b>тиісті</b>?`,
+    options,
+    correctIndex,
+    explanationHTML: `Тексеру: <i>x</i> = ${formatNumKz(x)} болғанда <i>y</i> = ${formatNumKz(y)} шығады, демек <b>${options[correctIndex].label}</b> графигінде жатыр.`
+  };
+}
+
+function buildBlitzTableValue(type, rng) {
+  const coeff = pick(COEFF_SETS[type], rng);
+  let xs;
+  if (type === 'ax2') xs = [-2, 1, 3];
+  else if (type === 'ax3') xs = [-2, 0, 2];
+  else {
+    const absK = Math.abs(coeff);
+    if (absK % 6 === 0) xs = [-3, 2, 6];
+    else if (absK % 4 === 0) xs = [-4, 1, 2];
+    else xs = [-1, 1, absK];
+  }
+  const askIdx = pick([0, 2], rng);
+  const askX = xs[askIdx];
+  const ansY = evalFunc(type, coeff, askX);
+
+  const tableCellsX = xs.map((v) => `<td>${formatNumKz(v)}</td>`).join('');
+  const tableCellsY = xs.map((v, i) => (
+    i === askIdx
+      ? '<td class="mystery-cell">?</td>'
+      : `<td>${formatNumKz(evalFunc(type, coeff, v))}</td>`
+  )).join('');
+
+  const distractors = [-ansY, ansY * 2, coeff * askX, -coeff * askX, ansY + 2, ansY - 2]
+    .filter((v) => Number.isFinite(v));
+
+  const { options, correctIndex } = makeUniqueNumericOptions(
+    ansY,
+    distractors,
+    (v) => `y = ${formatNumKz(v)}`,
+    rng
+  );
+
+  return {
+    stage: 3,
+    subType: 'value_table',
+    targetType: type,
+    targetCoeff: coeff,
+    graphPreview: null,
+    promptHTML: `${formatFormulaHTML(type, coeff)} функциясының мәндер кестесіндегі белгісіз <b>?</b> мәнін тап:<table class="mini-val-table"><tr><th>x</th>${tableCellsX}</tr><tr><th>y</th>${tableCellsY}</tr></table>`,
+    options,
+    correctIndex,
+    explanationHTML: `<i>x</i> = ${formatNumKz(askX)} мәнін ${formatFormulaHTML(type, coeff)} формуласына қойсақ: <b><i>y</i> = ${formatNumKz(ansY)}</b>.`
+  };
+}
+
+function buildBlitzGraphRead(type, rng) {
+  const coeff = pick(STAGE1_COEFF_SETS[type], rng);
+  const wrongPool = [
+    { type, coeff: -coeff },
+    { type: type === 'ax2' ? 'ax3' : 'ax2', coeff: snapNonZero(coeff, type === 'ax2' ? 'ax3' : 'ax2') },
+    { type: type === 'inv' ? 'ax3' : 'inv', coeff: coeff > 0 ? 4 : -4 },
+    { type, coeff: coeff > 0 ? (Math.abs(coeff) === 2 ? 0.5 : 2) : (Math.abs(coeff) === 2 ? -0.5 : -2) }
+  ];
+
+  const map = new Map();
+  const corrText = formatFormulaText(type, coeff);
+  map.set(corrText, {
+    label: corrText,
+    labelHTML: formatFormulaHTML(type, coeff),
+    isCorrect: true
+  });
+
+  for (const w of wrongPool) {
+    if (map.size >= 4) break;
+    const t = formatFormulaText(w.type, w.coeff);
+    if (!map.has(t)) {
+      map.set(t, {
+        label: t,
+        labelHTML: formatFormulaHTML(w.type, w.coeff),
+        isCorrect: false
+      });
+    }
+  }
+
+  const options = shuffle([...map.values()], rng);
+  const correctIndex = options.findIndex((o) => o.isCorrect);
+  const samplePts = buildStage1TargetPoints(type, coeff);
+  const highlightPt = samplePts[1];
+
+  return {
+    stage: 3,
+    subType: 'read_graph',
+    targetType: type,
+    targetCoeff: coeff,
+    graphPreview: {
+      type,
+      coeff,
+      points: [highlightPt]
+    },
+    promptHTML: `Сызбадағы график (<b>${formatPoint('A', highlightPt.x, highlightPt.y)}</b> нүктесі арқылы өтеді) қай формулаға сәйкес келеді?`,
+    options,
+    correctIndex,
+    explanationHTML: `График — ${getFunctionProperties(type, coeff).graphName.toLowerCase()}, әрі <i>x</i> = ${formatNumKz(highlightPt.x)} болғанда <i>y</i> = ${formatNumKz(highlightPt.y)} мәнін тек ${formatFormulaHTML(type, coeff)} береді.`
+  };
+}
+
+function snapNonZero(c, targetType) {
+  const pool = STAGE1_COEFF_SETS[targetType];
+  const signed = pool.filter((v) => Math.sign(v) === Math.sign(c));
+  return signed[0] || pool[0];
+}
+function generateStage3Rounds(teamCount = 1, rng = Math.random) {
+  const total = teamCount === 2 ? 6 : teamCount === 3 ? 9 : 8;
+  const builders = [
+    buildBlitzFindCoeff,
+    buildBlitzPointMembership,
+    buildBlitzTableValue,
+    buildBlitzGraphRead
+  ];
+  const types = ['ax2', 'ax3', 'inv'];
+  const rounds = [];
+  for (let i = 0; i < total; i++) {
+    const fn = builders[i % builders.length];
+    const t = types[(i + Math.floor(i / 3)) % 3];
+    rounds.push(fn(t, rng));
+  }
+  return shuffle(rounds, rng);
+}
+
+
+// --- src/game-state.js ---
+function createGameSession({
+  mode = 'solo',
+  teamNames = ['Парабола', 'Гипербола'],
+  stageSelection = 'full',
+  rng = Math.random
+} = {}) {
+  const isTeam = mode === 'team';
+  const cleanTeamNames = isTeam
+    ? (teamNames.length >= 2 ? teamNames.slice(0, 3) : ['1-топ', '2-топ'])
+    : ['Оқушы'];
+  const teamCount = isTeam ? cleanTeamNames.length : 1;
+
+  const stageQueue = stageSelection === 'full' ? [1, 2, 3] : [Number(stageSelection)];
+
+  const stageRoundsMap = new Map();
+  for (const st of stageQueue) {
+    if (st === 1) stageRoundsMap.set(1, generateStage1Rounds(6, rng));
+    else if (st === 2) stageRoundsMap.set(2, generateStage2Rounds(6, rng));
+    else if (st === 3) stageRoundsMap.set(3, generateStage3Rounds(teamCount, rng));
+  }
+
+  let stagePtr = 0;
+  let roundPtr = 0;
+  let turnCounter = 0;
+  let stage1AttemptsInRound = 0;
+  let roundResolved = false;
+  let streak = 0;
+  let bestStreak = 0;
+  let finished = false;
+
+  const teams = cleanTeamNames.map((name) => ({
+    name,
+    score: 0,
+    correct: 0,
+    total: 0
+  }));
+
+  const mastery = {
+    ax2: { correct: 0, total: 0 },
+    ax3: { correct: 0, total: 0 },
+    inv: { correct: 0, total: 0 }
+  };
+
+  const mistakes = [];
+
+  function getStageNumber() {
+    if (finished) return null;
+    return stageQueue[stagePtr];
+  }
+
+  function getCurrentStageRounds() {
+    if (finished) return [];
+    return stageRoundsMap.get(stageQueue[stagePtr]) || [];
+  }
+
+  function getCurrentRound() {
+    if (finished) return null;
+    return getCurrentStageRounds()[roundPtr] || null;
+  }
+
+  function getActiveTeamIndex() {
+    return isTeam ? (turnCounter % teamCount) : 0;
+  }
+
+  function getComboMultiplier() {
+    if (isTeam) return 1;
+    if (streak >= 4) return 3;
+    if (streak >= 2) return 2;
+    return 1;
+  }
+
+  function recordOutcome(targetType, passed, basePoints, mistakeEntry) {
+    const activeIdx = getActiveTeamIndex();
+    teams[activeIdx].total += 1;
+    mastery[targetType].total += 1;
+
+    let awarded = 0;
+    if (passed) {
+      const mult = getComboMultiplier();
+      awarded = Math.round(basePoints * mult);
+      teams[activeIdx].score += awarded;
+      teams[activeIdx].correct += 1;
+      mastery[targetType].correct += 1;
+      streak += 1;
+      if (streak > bestStreak) bestStreak = streak;
+    } else {
+      streak = 0;
+      if (mistakeEntry) mistakes.push(mistakeEntry);
+    }
+    roundResolved = true;
+    return awarded;
+  }
+
+  function submitStage1(chosenType, chosenCoeff) {
+    const round = getCurrentRound();
+    if (!round || round.stage !== 1) throw new Error('Not in Stage 1');
+    if (roundResolved) return { alreadyResolved: true };
+
+    stage1AttemptsInRound += 1;
+    const check = checkStage1Attempt(round, chosenType, chosenCoeff);
+
+    if (check.passed) {
+      const base = stage1AttemptsInRound === 1 ? 150 : 100;
+      const pointsAwarded = recordOutcome(round.targetType, true, base, null);
+      return {
+        passed: true,
+        canRetry: false,
+        pointsAwarded,
+        combo: getComboMultiplier(),
+        explanationHTML: check.explanationHTML,
+        hitPoints: check.hitPoints
+      };
+    }
+
+    if (stage1AttemptsInRound === 1) {
+      return {
+        passed: false,
+        canRetry: true,
+        pointsAwarded: 0,
+        combo: getComboMultiplier(),
+        explanationHTML: check.explanationHTML + ' <b>Тағы 1 мүмкіндігің бар — коэффициентті не функция түрін түзетіп көр!</b>',
+        hitPoints: check.hitPoints
+      };
+    }
+
+    recordOutcome(round.targetType, false, 0, {
+      stage: 1,
+      titleHTML: `График мергені: нысана ${round.points.map((p) => `${p.label}(${p.x}; ${p.y})`).join(', ')}`,
+      correctHTML: `Дұрыс функция: ${round.formulaHTML}`,
+      explanationHTML: `Дұрыс жауап — ${round.formulaHTML}. ${check.explanationHTML}`
+    });
+
+    return {
+      passed: false,
+      canRetry: false,
+      pointsAwarded: 0,
+      combo: 1,
+      revealTarget: { type: round.targetType, coeff: round.targetCoeff },
+      explanationHTML: check.explanationHTML + ` Дұрыс формула: <b>${round.formulaHTML}</b>.`
+    };
+  }
+
+  function submitStage2(payload) {
+    const round = getCurrentRound();
+    if (!round || round.stage !== 2) throw new Error('Not in Stage 2');
+    if (roundResolved) return { alreadyResolved: true };
+
+    if (round.kind === 'passport') {
+      const answers = payload.answers || {};
+      const fieldResults = round.fields.map((f) => ({
+        id: f.id,
+        label: f.label,
+        chosen: answers[f.id] || '—',
+        correctAnswer: f.correctAnswer,
+        ok: answers[f.id] === f.correctAnswer
+      }));
+      const correctCount = fieldResults.filter((r) => r.ok).length;
+      const passed = correctCount === round.fields.length;
+      const base = passed ? 120 : correctCount === 2 ? 50 : 0;
+
+      let pointsAwarded = 0;
+      if (passed) {
+        pointsAwarded = recordOutcome(round.targetType, true, base, null);
+      } else {
+        recordOutcome(round.targetType, false, 0, {
+          stage: 2,
+          titleHTML: `Функция төлқұжаты: ${round.formulaHTML}`,
+          correctHTML: fieldResults.map((r) => `${r.label}: <b>${r.correctAnswer}</b>`).join(' • '),
+          explanationHTML: round.explanationHTML
+        });
+        if (base > 0) {
+          teams[getActiveTeamIndex()].score += base;
+          pointsAwarded = base;
+        }
+      }
+
+      return {
+        passed,
+        fieldResults,
+        pointsAwarded,
+        combo: getComboMultiplier(),
+        explanationHTML: round.explanationHTML
+      };
+    }
+
+    // find_lie
+    const chosenIdx = payload.index;
+    const chosenStmt = round.statements[chosenIdx];
+    const lieIdx = round.statements.findIndex((s) => s.isLie);
+    const passed = Boolean(chosenStmt && chosenStmt.isLie);
+
+    const pointsAwarded = recordOutcome(
+      round.targetType,
+      passed,
+      120,
+      passed
+        ? null
+        : {
+            stage: 2,
+            titleHTML: `Жалған тұжырымды тап: ${round.formulaHTML}`,
+            correctHTML: `Жалған пікір: «${round.statements[lieIdx].text}»`,
+            explanationHTML: round.explanationHTML
+          }
+    );
+
+    return {
+      passed,
+      lieIndex: lieIdx,
+      chosenIndex: chosenIdx,
+      pointsAwarded,
+      combo: getComboMultiplier(),
+      explanationHTML: round.explanationHTML
+    };
+  }
+
+  function submitStage3(optionIndex, timeRemainingSec = 10) {
+    const round = getCurrentRound();
+    if (!round || round.stage !== 3) throw new Error('Not in Stage 3');
+    if (roundResolved) return { alreadyResolved: true };
+
+    const passed = optionIndex === round.correctIndex;
+    const speedBonus = passed ? Math.max(0, Math.min(40, Math.round(timeRemainingSec * 2))) : 0;
+    const base = passed ? 100 + speedBonus : 0;
+    const corrOpt = round.options[round.correctIndex];
+
+    const pointsAwarded = recordOutcome(
+      round.targetType,
+      passed,
+      base,
+      passed
+        ? null
+        : {
+            stage: 3,
+            titleHTML: round.promptHTML,
+            correctHTML: `Дұрыс жауап: <b>${corrOpt.labelHTML || corrOpt.label}</b>`,
+            explanationHTML: round.explanationHTML
+          }
+    );
+
+    return {
+      passed,
+      correctIndex: round.correctIndex,
+      chosenIndex: optionIndex,
+      pointsAwarded,
+      speedBonus,
+      combo: getComboMultiplier(),
+      explanationHTML: round.explanationHTML
+    };
+  }
+
+  function nextRound() {
+    if (finished) return { finished: true };
+    const stageRounds = getCurrentStageRounds();
+    roundPtr += 1;
+    turnCounter += 1;
+    stage1AttemptsInRound = 0;
+    roundResolved = false;
+
+    if (roundPtr >= stageRounds.length) {
+      stagePtr += 1;
+      roundPtr = 0;
+      if (stagePtr >= stageQueue.length) {
+        finished = true;
+        return { finished: true, stageChanged: false };
+      }
+      return { finished: false, stageChanged: true, newStage: stageQueue[stagePtr] };
+    }
+    return { finished: false, stageChanged: false, newStage: stageQueue[stagePtr] };
+  }
+
+  function getSummary() {
+    const totalScore = teams.reduce((acc, t) => acc + t.score, 0);
+    const totalCorrect = teams.reduce((acc, t) => acc + t.correct, 0);
+    const totalQuestions = teams.reduce((acc, t) => acc + t.total, 0);
+    const accuracyPct = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
+
+    let badgeTitle = 'Жас зерттеуші';
+    let stars = 1;
+    if (accuracyPct >= 88) {
+      badgeTitle = 'Функция шебері';
+      stars = 3;
+    } else if (accuracyPct >= 65) {
+      badgeTitle = 'Координата білгірі';
+      stars = 2;
+    }
+
+    let winnerLabel = '';
+    if (isTeam) {
+      const maxScore = Math.max(...teams.map((t) => t.score));
+      const winners = teams.filter((t) => t.score === maxScore);
+      winnerLabel = winners.length > 1
+        ? `Достық тең ойын: ${winners.map((w) => w.name).join(' және ')}!`
+        : `Жеңімпаз топ: «${winners[0].name}»!`;
+    }
+
+    const masteryByType = {};
+    for (const key of ['ax2', 'ax3', 'inv']) {
+      const m = mastery[key];
+      masteryByType[key] = {
+        correct: m.correct,
+        total: m.total,
+        percent: m.total > 0 ? Math.round((m.correct / m.total) * 100) : 0
+      };
+    }
+
+    return {
+      isTeam,
+      teams: teams.map((t) => ({ ...t })),
+      totalScore,
+      totalCorrect,
+      totalQuestions,
+      accuracyPct,
+      bestStreak,
+      badgeTitle,
+      stars,
+      winnerLabel,
+      masteryByType,
+      mistakes: [...mistakes]
+    };
+  }
+
+  function getProgressInfo() {
+    const stageRounds = getCurrentStageRounds();
+    return {
+      isTeam,
+      stageNumber: getStageNumber(),
+      stageIndex: stagePtr + 1,
+      totalStages: stageQueue.length,
+      roundNumber: roundPtr + 1,
+      totalRoundsInStage: stageRounds.length,
+      activeTeamIndex: getActiveTeamIndex(),
+      teams: teams.map((t) => ({ ...t })),
+      streak,
+      combo: getComboMultiplier(),
+      roundResolved
+    };
+  }
+
+  return {
+    getStageNumber,
+    getCurrentRound,
+    getActiveTeamIndex,
+    getProgressInfo,
+    submitStage1,
+    submitStage2,
+    submitStage3,
+    nextRound,
+    isFinished: () => finished,
+    getSummary
+  };
+}
+
+
+// --- src/sound.js ---
+function createSoundController() {
+  let enabled = true;
+  let ctx = null;
+
+  function ensureCtx() {
+    if (!enabled) return null;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!ctx) ctx = new AudioCtx();
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function tone(freq, duration = 0.1, type = 'sine', startOffset = 0, gainVal = 0.08) {
+    const audio = ensureCtx();
+    if (!audio) return;
+    const now = audio.currentTime + startOffset;
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(audio.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  return {
+    isEnabled: () => enabled,
+    toggle() {
+      enabled = !enabled;
+      if (enabled) tone(587.33, 0.07, 'triangle', 0, 0.06);
+      return enabled;
+    },
+    tick() {
+      tone(520, 0.045, 'triangle', 0, 0.04);
+    },
+    success() {
+      tone(523.25, 0.11, 'triangle', 0, 0.09);
+      tone(659.25, 0.12, 'triangle', 0.08, 0.09);
+      tone(783.99, 0.18, 'triangle', 0.16, 0.1);
+    },
+    wrong() {
+      tone(246.94, 0.14, 'sawtooth', 0, 0.05);
+      tone(220.0, 0.18, 'sawtooth', 0.11, 0.05);
+    },
+    fanfare() {
+      tone(523.25, 0.12, 'triangle', 0, 0.09);
+      tone(659.25, 0.12, 'triangle', 0.1, 0.09);
+      tone(783.99, 0.12, 'triangle', 0.2, 0.09);
+      tone(1046.5, 0.28, 'triangle', 0.3, 0.11);
+    }
+  };
+}
+
+
+// --- src/graph-canvas.js ---
+
+const CURVE_PALETTE = {
+  light: {
+    bg: '#FFFFFF',
+    gridMinor: '#EDF2F7',
+    gridMajor: '#CBD5E1',
+    axis: '#1E293B',
+    axisLabel: '#334155',
+    quadLabel: '#94A3B8',
+    ax2: '#2563EB',
+    ax3: '#7C3AED',
+    inv: '#0D9488',
+    ghost: '#94A3B8',
+    targetFill: '#F59E0B',
+    targetHit: '#16A34A',
+    targetMiss: '#DC2626',
+    badgeBg: 'rgba(15, 23, 42, 0.88)',
+    badgeText: '#F8FAFC',
+    crosshair: 'rgba(37, 99, 235, 0.35)'
+  },
+  dark: {
+    bg: '#0F172A',
+    gridMinor: '#1E293B',
+    gridMajor: '#334155',
+    axis: '#E2E8F0',
+    axisLabel: '#CBD5E1',
+    quadLabel: '#64748B',
+    ax2: '#60A5FA',
+    ax3: '#C084FC',
+    inv: '#2DD4BF',
+    ghost: '#64748B',
+    targetFill: '#FBBF24',
+    targetHit: '#22C55E',
+    targetMiss: '#F87171',
+    badgeBg: 'rgba(248, 250, 252, 0.92)',
+    badgeText: '#0F172A',
+    crosshair: 'rgba(96, 165, 250, 0.4)'
+  }
+};
+function createGraphPlane(canvas, { minCoord = -8, maxCoord = 8, showQuadrantNames = true } = {}) {
+  const ctx = canvas.getContext('2d');
+  let state = {
+    curves: [],
+    points: [],
+    hoverCoord: null,
+    pulseProgress: null,
+    showQuadrantNames
+  };
+  let animFrameId = null;
+
+  function isDark() {
+    return document.documentElement.classList.contains('dark');
+  }
+
+  function getMetrics() {
+    const rect = canvas.getBoundingClientRect();
+    const cssSize = Math.max(240, Math.min(rect.width || 420, rect.height || rect.width || 420));
+    const pad = 26;
+    const plotSize = cssSize - pad * 2;
+    const span = maxCoord - minCoord;
+    return { cssSize, pad, plotSize, span };
+  }
+
+  function toPx(x, y, m) {
+    const px = m.pad + ((x - minCoord) / m.span) * m.plotSize;
+    const py = m.pad + ((maxCoord - y) / m.span) * m.plotSize;
+    return { px, py };
+  }
+
+  function fromPx(px, py, m) {
+    const x = minCoord + ((px - m.pad) / m.plotSize) * m.span;
+    const y = maxCoord - ((py - m.pad) / m.plotSize) * m.span;
+    return { x, y };
+  }
+
+  function render() {
+    if (!canvas.isConnected && !canvas.width) return;
+    const pal = isDark() ? CURVE_PALETTE.dark : CURVE_PALETTE.light;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const rect = canvas.getBoundingClientRect();
+    const width = Math.max(260, Math.round(rect.width || 420));
+    const height = Math.max(260, Math.round(rect.height || width));
+
+    if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+    }
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, width, height);
+
+    const size = Math.min(width, height);
+    const offsetX = (width - size) / 2;
+    const offsetY = (height - size) / 2;
+    ctx.translate(offsetX, offsetY);
+
+    const pad = 26;
+    const plotSize = size - pad * 2;
+    const span = maxCoord - minCoord;
+    const m = { cssSize: size, pad, plotSize, span };
+
+    // Grid lines
+    for (let i = minCoord; i <= maxCoord; i++) {
+      const { px } = toPx(i, 0, m);
+      const { py } = toPx(0, i, m);
+      const isMajor = i % 2 === 0;
+      ctx.strokeStyle = isMajor ? pal.gridMajor : pal.gridMinor;
+      ctx.lineWidth = isMajor ? 1.1 : 0.75;
+
+      ctx.beginPath();
+      ctx.moveTo(px, pad);
+      ctx.lineTo(px, size - pad);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(pad, py);
+      ctx.lineTo(size - pad, py);
+      ctx.stroke();
+    }
+
+    // Quadrant labels in corners
+    if (state.showQuadrantNames) {
+      ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = pal.quadLabel;
+      ctx.textAlign = 'right';
+      ctx.fillText('I ширек', size - pad - 6, pad + 15);
+      ctx.fillText('IV ширек', size - pad - 6, size - pad - 7);
+      ctx.textAlign = 'left';
+      ctx.fillText('II ширек', pad + 6, pad + 15);
+      ctx.fillText('III ширек', pad + 6, size - pad - 7);
+    }
+
+    // Axes Ox and Oy
+    const origin = toPx(0, 0, m);
+    ctx.strokeStyle = pal.axis;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pad - 6, origin.py);
+    ctx.lineTo(size - pad + 8, origin.py);
+    ctx.moveTo(origin.px, size - pad + 6);
+    ctx.lineTo(origin.px, pad - 8);
+    ctx.stroke();
+
+    // Arrowheads
+    ctx.fillStyle = pal.axis;
+    ctx.beginPath();
+    ctx.moveTo(size - pad + 10, origin.py);
+    ctx.lineTo(size - pad + 2, origin.py - 4.5);
+    ctx.lineTo(size - pad + 2, origin.py + 4.5);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(origin.px, pad - 10);
+    ctx.lineTo(origin.px - 4.5, pad - 2);
+    ctx.lineTo(origin.px + 4.5, pad - 2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Axis ticks and numbers (>= 12px)
+    ctx.font = '500 12px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = pal.axisLabel;
+    const labelTicks = [-8, -6, -4, -2, -1, 1, 2, 4, 6, 8];
+    for (const t of labelTicks) {
+      const pX = toPx(t, 0, m);
+      const pY = toPx(0, t, m);
+
+      ctx.beginPath();
+      ctx.moveTo(pX.px, origin.py - 3.5);
+      ctx.lineTo(pX.px, origin.py + 3.5);
+      ctx.moveTo(origin.px - 3.5, pY.py);
+      ctx.lineTo(origin.px + 3.5, pY.py);
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillText(String(t), pX.px, origin.py + 15);
+      ctx.textAlign = 'right';
+      ctx.fillText(String(t), origin.px - 6, pY.py + 4);
+    }
+
+    ctx.textAlign = 'right';
+    ctx.fillText('0', origin.px - 5, origin.py + 14);
+    ctx.font = 'italic 700 13px Georgia, serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('x', size - pad + 6, origin.py + 16);
+    ctx.fillText('y', origin.px + 8, pad - 4);
+
+    // Clip curves to plot box
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(pad - 2, pad - 2, plotSize + 4, plotSize + 4);
+    ctx.clip();
+
+    for (const c of state.curves) {
+      if (!c || !c.coeff) continue;
+      const color = c.color || pal[c.type] || pal.ax2;
+      const segments = sampleCurveSegments(c.type, c.coeff, minCoord, maxCoord, minCoord - 1.2, maxCoord + 1.2, 0.03);
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = c.lineWidth || 3.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.setLineDash(c.dashed ? [7, 6] : []);
+
+      for (const seg of segments) {
+        if (seg.length < 2) continue;
+        ctx.beginPath();
+        seg.forEach((pt, idx) => {
+          const { px, py } = toPx(pt.x, pt.y, m);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Laser pulse dot along curve segments
+      if (state.pulseProgress !== null && !c.dashed) {
+        const allPts = segments.flat();
+        if (allPts.length > 0) {
+          const idx = Math.min(allPts.length - 1, Math.floor(state.pulseProgress * allPts.length));
+          const pt = allPts[idx];
+          const { px, py } = toPx(pt.x, pt.y, m);
+          ctx.beginPath();
+          ctx.arc(px, py, 9, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(px, py, 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#FACC15';
+          ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+
+    // Target / highlighted points
+    for (const pt of state.points) {
+      const { px, py } = toPx(pt.x, pt.y, m);
+      let fill = pal.targetFill;
+      if (pt.status === 'hit') fill = pal.targetHit;
+      else if (pt.status === 'miss') fill = pal.targetMiss;
+
+      ctx.beginPath();
+      ctx.arc(px, py, 10, 0, Math.PI * 2);
+      ctx.fillStyle = pt.status === 'hit'
+        ? 'rgba(34, 197, 94, 0.26)'
+        : pt.status === 'miss'
+          ? 'rgba(239, 68, 68, 0.25)'
+          : 'rgba(245, 158, 11, 0.24)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = pal.bg;
+      ctx.stroke();
+
+      if (pt.label) {
+        const txt = `${pt.label}(${formatNumKz(pt.x)}; ${formatNumKz(pt.y)})`;
+        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+        const tw = ctx.measureText(txt).width + 12;
+        const th = 22;
+        let bx = pt.x >= 0 ? px + 9 : px - tw - 9;
+        let by = pt.y >= 0 ? py - th - 6 : py + 8;
+        bx = Math.max(pad + 2, Math.min(size - pad - tw - 2, bx));
+        by = Math.max(pad + 2, Math.min(size - pad - th - 2, by));
+
+        ctx.fillStyle = pal.badgeBg;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw, th, 6);
+        ctx.fill();
+
+        ctx.fillStyle = pal.badgeText;
+        ctx.textAlign = 'left';
+        ctx.fillText(txt, bx + 6, by + 15);
+      }
+    }
+
+    // Hover coordinate readout
+    if (state.hoverCoord) {
+      const { x, y } = state.hoverCoord;
+      const { px, py } = toPx(x, y, m);
+      ctx.strokeStyle = pal.crosshair;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(px, pad);
+      ctx.lineTo(px, size - pad);
+      ctx.moveTo(pad, py);
+      ctx.lineTo(size - pad, py);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.arc(px, py, 4, 0, Math.PI * 2);
+      ctx.fillStyle = pal.axis;
+      ctx.fill();
+
+      const coordText = `(${formatNumKz(x)}; ${formatNumKz(y)})`;
+      ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+      const cw = ctx.measureText(coordText).width + 12;
+      ctx.fillStyle = pal.badgeBg;
+      ctx.beginPath();
+      ctx.roundRect(pad + 6, size - pad - 28, cw, 22, 6);
+      ctx.fill();
+      ctx.fillStyle = pal.badgeText;
+      ctx.textAlign = 'left';
+      ctx.fillText(coordText, pad + 12, size - pad - 13);
+    }
+
+    ctx.restore();
+  }
+
+  function handlePointer(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const size = Math.min(rect.width, rect.height);
+    const offsetX = (rect.width - size) / 2;
+    const offsetY = (rect.height - size) / 2;
+    const localX = clientX - rect.left - offsetX;
+    const localY = clientY - rect.top - offsetY;
+    const m = { cssSize: size, pad: 26, plotSize: size - 52, span: maxCoord - minCoord };
+    const raw = fromPx(localX, localY, m);
+    if (raw.x < minCoord || raw.x > maxCoord || raw.y < minCoord || raw.y > maxCoord) {
+      if (state.hoverCoord) {
+        state.hoverCoord = null;
+        render();
+      }
+      return;
+    }
+    const snappedX = Math.round(raw.x * 2) / 2;
+    const snappedY = Math.round(raw.y * 2) / 2;
+    state.hoverCoord = { x: snappedX, y: snappedY };
+    render();
+  }
+
+  canvas.addEventListener('pointermove', (e) => handlePointer(e.clientX, e.clientY));
+  canvas.addEventListener('pointerleave', () => {
+    state.hoverCoord = null;
+    render();
+  });
+
+  window.addEventListener('resize', render);
+  window.addEventListener('themechange', render);
+
+  function setScene(next) {
+    state = { ...state, ...next };
+    render();
+  }
+
+  function animatePulse(onDone) {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      state.pulseProgress = null;
+      render();
+      if (onDone) onDone();
+      return;
+    }
+    const start = performance.now();
+    const dur = 520;
+    function step(now) {
+      const t = Math.min(1, (now - start) / dur);
+      state.pulseProgress = t;
+      render();
+      if (t < 1) {
+        animFrameId = requestAnimationFrame(step);
+      } else {
+        state.pulseProgress = null;
+        render();
+        if (onDone) onDone();
+      }
+    }
+    animFrameId = requestAnimationFrame(step);
+  }
+
+  return {
+    setScene,
+    render,
+    animatePulse
+  };
+}
+
+
+// --- src/app.js ---
+function initFunctionLabApp() {
+  const sound = createSoundController();
+  const $ = (id) => document.getElementById(id);
+
+  // Screens
+  const screens = {
+    lobby: $('screen-lobby'),
+    stage1: $('screen-stage1'),
+    stage2: $('screen-stage2'),
+    stage3: $('screen-stage3'),
+    sandbox: $('screen-sandbox'),
+    summary: $('screen-summary')
+  };
+
+  // Planes
+  const planes = {
+    lobby: createGraphPlane($('canvas-lobby')),
+    stage1: createGraphPlane($('canvas-stage1')),
+    stage2: createGraphPlane($('canvas-stage2')),
+    stage3: createGraphPlane($('canvas-stage3')),
+    sandbox: createGraphPlane($('canvas-sandbox'))
+  };
+
+  // App state
+  let gameMode = 'solo';
+  let teamCount = 2;
+  let lastStageSelection = 'full';
+  let session = null;
+  let refLocked = false;
+
+  // Stage 1 UI state
+  let s1Type = 'ax2';
+  let s1Coeff = 1;
+
+  // Stage 2 UI state
+  let s2PassportAnswers = {};
+
+  // Stage 3 Timer state
+  let blitzInterval = null;
+  let blitzRemaining = 20;
+  let blitzPaused = false;
+
+  // Sandbox state
+  const sandboxLayers = {
+    ax2: { active: true, coeff: 1, label: 'Парабола', colorVar: 'ax2' },
+    ax3: { active: true, coeff: 0.5, label: 'Кубтық парабола', colorVar: 'ax3' },
+    inv: { active: true, coeff: 4, label: 'Гипербола', colorVar: 'inv' }
+  };
+
+  function stopBlitzTimer() {
+    if (blitzInterval) {
+      clearInterval(blitzInterval);
+      blitzInterval = null;
+    }
+  }
+
+  function showScreen(name) {
+    stopBlitzTimer();
+    Object.entries(screens).forEach(([key, el]) => {
+      el.classList.toggle('hidden', key !== name);
+    });
+    const inPlay = name === 'stage1' || name === 'stage2' || name === 'stage3';
+    $('status-strip').classList.toggle('hidden', !inPlay);
+    $('btn-home').classList.toggle('hidden', name === 'lobby');
+
+    requestAnimationFrame(() => {
+      if (planes[name]) planes[name].render();
+    });
+  }
+
+  // Topbar controls
+  $('btn-home').addEventListener('click', () => {
+    sound.tick();
+    showScreen('lobby');
+    renderLobbyDemo('all');
+  });
+
+  $('btn-cheatsheet').addEventListener('click', () => {
+    if (refLocked) return;
+    sound.tick();
+    $('modal-cheatsheet').classList.remove('hidden');
+  });
+
+  $('btn-close-cheatsheet').addEventListener('click', () => {
+    $('modal-cheatsheet').classList.add('hidden');
+  });
+
+  $('modal-cheatsheet').addEventListener('click', (e) => {
+    if (e.target === $('modal-cheatsheet')) {
+      $('modal-cheatsheet').classList.add('hidden');
+    }
+  });
+
+  $('btn-lock-ref').addEventListener('click', () => {
+    refLocked = !refLocked;
+    $('btn-lock-ref').textContent = refLocked ? 'Анықтама жабық' : 'Анықтама ашық';
+    $('btn-lock-ref').classList.toggle('active', refLocked);
+    $('btn-cheatsheet').disabled = refLocked;
+    $('btn-cheatsheet').style.opacity = refLocked ? '0.45' : '1';
+    if (refLocked) $('modal-cheatsheet').classList.add('hidden');
+  });
+
+  $('btn-board-scale').addEventListener('click', () => {
+    const active = document.documentElement.classList.toggle('board-scale');
+    $('btn-board-scale').classList.toggle('active', active);
+    Object.values(planes).forEach((p) => p.render());
+  });
+
+  $('btn-theme').addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    $('btn-theme').textContent = isDark ? 'Күндізгі режим' : 'Түнгі режим';
+    $('btn-theme').classList.toggle('active', isDark);
+    Object.values(planes).forEach((p) => p.render());
+  });
+
+  $('btn-sound').addEventListener('click', () => {
+    const on = sound.toggle();
+    $('btn-sound').textContent = on ? 'Дыбыс: Қосулы' : 'Дыбыс: Өшірулі';
+    $('btn-sound').classList.toggle('active', on);
+  });
+
+  // Lobby Demo Graph
+  function renderLobbyDemo(filter = 'all') {
+    const allCurves = [
+      { type: 'ax2', coeff: 1 },
+      { type: 'ax3', coeff: 1 },
+      { type: 'inv', coeff: 4 }
+    ];
+    const curves = filter === 'all' ? allCurves : allCurves.filter((c) => c.type === filter);
+    const pts = filter === 'ax2'
+      ? [{ label: 'A', x: 2, y: 4 }, { label: 'B', x: -2, y: 4 }]
+      : filter === 'ax3'
+        ? [{ label: 'A', x: 2, y: 8 }, { label: 'B', x: -2, y: -8 }]
+        : filter === 'inv'
+          ? [{ label: 'A', x: 2, y: 2 }, { label: 'B', x: -2, y: -2 }]
+          : [{ label: 'P', x: 2, y: 4 }, { label: 'H', x: 4, y: 1 }];
+    planes.lobby.setScene({ curves, points: pts });
+  }
+
+  document.querySelectorAll('.demo-filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.demo-filter-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      sound.tick();
+      renderLobbyDemo(btn.dataset.demo);
+    });
+  });
+
+  // Lobby Mode & Team Setup
+  $('mode-solo-btn').addEventListener('click', () => {
+    gameMode = 'solo';
+    $('mode-solo-btn').classList.add('selected');
+    $('mode-team-btn').classList.remove('selected');
+    $('team-setup-box').classList.add('hidden');
+    sound.tick();
+  });
+
+  $('mode-team-btn').addEventListener('click', () => {
+    gameMode = 'team';
+    $('mode-team-btn').classList.add('selected');
+    $('mode-solo-btn').classList.remove('selected');
+    $('team-setup-box').classList.remove('hidden');
+    sound.tick();
+  });
+
+  $('team-count-2').addEventListener('click', () => {
+    teamCount = 2;
+    $('team-count-2').classList.add('active');
+    $('team-count-3').classList.remove('active');
+    $('team-input-2').classList.add('hidden');
+  });
+
+  $('team-count-3').addEventListener('click', () => {
+    teamCount = 3;
+    $('team-count-3').classList.add('active');
+    $('team-count-2').classList.remove('active');
+    $('team-input-2').classList.remove('hidden');
+  });
+
+  function getConfiguredTeams() {
+    const names = [];
+    for (let i = 0; i < teamCount; i++) {
+      const val = ($('team-input-' + i).value || '').trim();
+      names.push(val || `${i + 1}-топ`);
+    }
+    return names;
+  }
+
+  function startNewGame(stageSelection) {
+    lastStageSelection = stageSelection;
+    session = createGameSession({
+      mode: gameMode,
+      teamNames: getConfiguredTeams(),
+      stageSelection
+    });
+    sound.tick();
+    loadActiveStageRound();
+  }
+
+  $('btn-start-full').addEventListener('click', () => startNewGame('full'));
+  $('btn-start-s1').addEventListener('click', () => startNewGame(1));
+  $('btn-start-s2').addEventListener('click', () => startNewGame(2));
+  $('btn-start-s3').addEventListener('click', () => startNewGame(3));
+  $('btn-open-sandbox').addEventListener('click', () => {
+    sound.tick();
+    showScreen('sandbox');
+    renderSandbox();
+  });
+
+  // Status bar renderer
+  function updateStatusStrip() {
+    if (!session || session.isFinished()) return;
+    const info = session.getProgressInfo();
+    const stageTitles = {
+      1: '1-кезең: График мергені',
+      2: '2-кезең: Қасиеттер детективі',
+      3: '3-кезең: Блиц-дуэль'
+    };
+    $('status-stage-name').textContent = stageTitles[info.stageNumber] || '';
+    $('status-round-count').textContent = `${info.roundNumber} / ${info.totalRoundsInStage} тапсырма`;
+
+    const board = $('status-score-area');
+    if (info.isTeam) {
+      board.innerHTML = info.teams.map((t, idx) => `
+        <div class="team-chip ${idx === info.activeTeamIndex ? 'active-turn' : ''}">
+          ${idx === info.activeTeamIndex ? 'Кезек: ' : ''}${escapeHTML(t.name)} — ${t.score} ұпай
+        </div>
+      `).join('');
+    } else {
+      const comboBadge = info.combo > 1 ? ` • Комбо ×${info.combo}` : '';
+      board.innerHTML = `
+        <div class="team-chip active-turn">
+          Ұпай: ${info.teams[0].score}${comboBadge}
+        </div>
+      `;
+    }
+  }
+
+  function loadActiveStageRound() {
+    if (!session || session.isFinished()) {
+      renderSummaryScreen();
+      return;
+    }
+    const st = session.getStageNumber();
+    updateStatusStrip();
+    if (st === 1) renderStage1Round();
+    else if (st === 2) renderStage2Round();
+    else if (st === 3) renderStage3Round();
+  }
+
+  // ================= STAGE 1 =================
+  function syncStage1Controls() {
+    const pool = STAGE1_COEFF_SETS[s1Type];
+    if (!pool.includes(s1Coeff)) {
+      s1Coeff = snapCoeffForType(s1Type, s1Coeff, true);
+    }
+    const idx = pool.indexOf(s1Coeff);
+
+    document.querySelectorAll('#screen-stage1 .func-type-btn').forEach((btn) => {
+      const t = btn.dataset.ftype;
+      btn.classList.remove('active-ax2', 'active-ax3', 'active-inv');
+      if (t === s1Type) btn.classList.add(`active-${t}`);
+    });
+
+    const paramSym = s1Type === 'inv' ? 'k' : 'a';
+    $('s1-param-label').textContent = `2. Коэффициент мәні (${paramSym} ≠ 0):`;
+    $('s1-live-formula').innerHTML = formatFormulaHTML(s1Type, s1Coeff);
+
+    const slider = $('s1-slider');
+    slider.min = '0';
+    slider.max = String(pool.length - 1);
+    slider.value = String(idx);
+
+    const chipsBox = $('s1-coeff-chips');
+    chipsBox.innerHTML = pool.map((val) => `
+      <button type="button" data-cval="${val}" class="coeff-chip ${val === s1Coeff ? 'selected' : ''}">
+        ${paramSym} = ${formatNumKz(val)}
+      </button>
+    `).join('');
+
+    chipsBox.querySelectorAll('.coeff-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (session.getProgressInfo().roundResolved) return;
+        s1Coeff = Number(chip.dataset.cval);
+        sound.tick();
+        syncStage1Controls();
+        updateStage1Canvas();
+      });
+    });
+  }
+
+  function updateStage1Canvas(extraCurves = [], pointStatuses = null) {
+    const round = session.getCurrentRound();
+    const pts = round.points.map((p) => ({
+      ...p,
+      status: pointStatuses ? pointStatuses(p) : 'pending'
+    }));
+    planes.stage1.setScene({
+      curves: [{ type: s1Type, coeff: s1Coeff }, ...extraCurves],
+      points: pts
+    });
+  }
+
+  function renderStage1Round() {
+    showScreen('stage1');
+    const round = session.getCurrentRound();
+    // Start user on a different default so it isn't pre-solved by luck!
+    s1Type = round.targetType === 'ax2' ? 'ax3' : 'ax2';
+    s1Coeff = 1;
+
+    $('s1-targets-text').textContent = `Нысана нүктелер: ${round.points.map((p) => `${p.label}(${formatNumKz(p.x)}; ${formatNumKz(p.y)})`).join(', ')}`;
+    $('s1-hint-box').classList.add('hidden');
+    $('s1-hint-box').textContent = round.hintText;
+    $('s1-feedback').classList.add('hidden');
+    $('btn-s1-fire').classList.remove('hidden');
+    $('btn-s1-fire').disabled = false;
+    $('btn-s1-next').classList.add('hidden');
+
+    syncStage1Controls();
+    updateStage1Canvas();
+  }
+
+  document.querySelectorAll('#screen-stage1 .func-type-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!session || session.getProgressInfo().roundResolved) return;
+      s1Type = btn.dataset.ftype;
+      s1Coeff = snapCoeffForType(s1Type, s1Coeff, true);
+      sound.tick();
+      syncStage1Controls();
+      updateStage1Canvas();
+    });
+  });
+
+  $('s1-slider').addEventListener('input', (e) => {
+    if (!session || session.getProgressInfo().roundResolved) return;
+    const pool = STAGE1_COEFF_SETS[s1Type];
+    s1Coeff = pool[Number(e.target.value)];
+    sound.tick();
+    syncStage1Controls();
+    updateStage1Canvas();
+  });
+
+  $('btn-s1-minus').addEventListener('click', () => {
+    if (!session || session.getProgressInfo().roundResolved) return;
+    const pool = STAGE1_COEFF_SETS[s1Type];
+    const idx = Math.max(0, pool.indexOf(s1Coeff) - 1);
+    s1Coeff = pool[idx];
+    sound.tick();
+    syncStage1Controls();
+    updateStage1Canvas();
+  });
+
+  $('btn-s1-plus').addEventListener('click', () => {
+    if (!session || session.getProgressInfo().roundResolved) return;
+    const pool = STAGE1_COEFF_SETS[s1Type];
+    const idx = Math.min(pool.length - 1, pool.indexOf(s1Coeff) + 1);
+    s1Coeff = pool[idx];
+    sound.tick();
+    syncStage1Controls();
+    updateStage1Canvas();
+  });
+
+  $('btn-s1-hint').addEventListener('click', () => {
+    sound.tick();
+    $('s1-hint-box').classList.toggle('hidden');
+  });
+
+  $('btn-s1-fire').addEventListener('click', () => {
+    if (!session || session.getProgressInfo().roundResolved) return;
+    $('btn-s1-fire').disabled = true;
+
+    planes.stage1.animatePulse(() => {
+      const res = session.submitStage1(s1Type, s1Coeff);
+      const fb = $('s1-feedback');
+      fb.classList.remove('hidden', 'ok', 'err');
+
+      if (res.passed) {
+        sound.success();
+        fb.classList.add('ok');
+        fb.innerHTML = `${res.explanationHTML} <b>(+${res.pointsAwarded} ұпай)</b>`;
+        updateStage1Canvas([], () => 'hit');
+        $('btn-s1-fire').classList.add('hidden');
+        $('btn-s1-next').classList.remove('hidden');
+      } else if (res.canRetry) {
+        sound.wrong();
+        fb.classList.add('err');
+        fb.innerHTML = res.explanationHTML;
+        const hitSet = new Set((res.hitPoints || []).map((p) => p.label));
+        updateStage1Canvas([], (p) => (hitSet.has(p.label) ? 'hit' : 'miss'));
+        $('btn-s1-fire').disabled = false;
+      } else {
+        sound.wrong();
+        fb.classList.add('err');
+        fb.innerHTML = res.explanationHTML;
+        const extra = res.revealTarget
+          ? [{ type: res.revealTarget.type, coeff: res.revealTarget.coeff, color: '#16A34A', dashed: true }]
+          : [];
+        updateStage1Canvas(extra, () => 'miss');
+        $('btn-s1-fire').classList.add('hidden');
+        $('btn-s1-next').classList.remove('hidden');
+      }
+      updateStatusStrip();
+    });
+  });
+
+  $('btn-s1-next').addEventListener('click', () => {
+    sound.tick();
+    session.nextRound();
+    loadActiveStageRound();
+  });
+
+  // ================= STAGE 2 =================
+  function renderStage2Round() {
+    showScreen('stage2');
+    const round = session.getCurrentRound();
+    s2PassportAnswers = {};
+
+    $('s2-feedback').classList.add('hidden');
+    $('btn-s2-next').classList.add('hidden');
+    $('s2-formula-banner').innerHTML = `Зерттелетін функция: ${round.formulaHTML}`;
+
+    if (round.showGraph) {
+      planes.stage2.setScene({
+        curves: [{ type: round.targetType, coeff: round.targetCoeff }],
+        points: []
+      });
+      $('s2-canvas-note').textContent = 'Сызбадағы графикті мұқият бақылап, қасиеттерін анықта.';
+    } else {
+      planes.stage2.setScene({ curves: [], points: [] });
+      $('s2-canvas-note').textContent = 'Алдымен формула бойынша жауап бер — тексерген сәтте график осында сызылады!';
+    }
+
+    if (round.kind === 'passport') {
+      $('s2-heading').textContent = 'Функция төлқұжатын толтыр';
+      $('s2-passport-container').classList.remove('hidden');
+      $('s2-lie-container').classList.add('hidden');
+      $('btn-s2-submit-passport').classList.remove('hidden');
+      $('btn-s2-submit-passport').disabled = true;
+
+      const box = $('s2-passport-fields');
+      box.innerHTML = round.fields.map((f) => `
+        <div class="passport-field" data-field-id="${f.id}">
+          <span class="passport-field-label">${escapeHTML(f.label)}:</span>
+          <div class="chip-choices">
+            ${f.options.map((opt) => `
+              <button type="button" class="choice-pill" data-opt="${escapeHTML(opt)}">${escapeHTML(opt)}</button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      box.querySelectorAll('.passport-field').forEach((fieldEl) => {
+        const fid = fieldEl.dataset.fieldId;
+        fieldEl.querySelectorAll('.choice-pill').forEach((pill) => {
+          pill.addEventListener('click', () => {
+            if (session.getProgressInfo().roundResolved) return;
+            fieldEl.querySelectorAll('.choice-pill').forEach((p) => p.classList.remove('selected'));
+            pill.classList.add('selected');
+            s2PassportAnswers[fid] = pill.dataset.opt;
+            sound.tick();
+            $('btn-s2-submit-passport').disabled = Object.keys(s2PassportAnswers).length < round.fields.length;
+          });
+        });
+      });
+    } else {
+      $('s2-heading').textContent = 'Жалған деректі әшкереле';
+      $('s2-passport-container').classList.add('hidden');
+      $('s2-lie-container').classList.remove('hidden');
+
+      const list = $('s2-statements-list');
+      list.innerHTML = round.statements.map((st, idx) => `
+        <button type="button" class="statement-btn" data-sidx="${idx}">
+          ${idx + 1}. ${escapeHTML(st.text)}
+        </button>
+      `).join('');
+
+      list.querySelectorAll('.statement-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (session.getProgressInfo().roundResolved) return;
+          const chosenIdx = Number(btn.dataset.sidx);
+          const res = session.submitStage2({ kind: 'find_lie', index: chosenIdx });
+
+          list.querySelectorAll('.statement-btn').forEach((b, bIdx) => {
+            b.disabled = true;
+            if (bIdx === res.lieIndex) b.classList.add('correct');
+            else if (bIdx === chosenIdx && !res.passed) b.classList.add('wrong');
+          });
+
+          revealStage2ProofGraph(round);
+          showStage2Feedback(res);
+        });
+      });
+    }
+  }
+
+  function revealStage2ProofGraph(round) {
+    const sampleX = 2;
+    const sampleY = evalFunc(round.targetType, round.targetCoeff, sampleX);
+    const pts = sampleY !== null && Math.abs(sampleY) <= 8
+      ? [{ label: 'A', x: sampleX, y: sampleY, status: 'hit' }]
+      : [];
+    planes.stage2.setScene({
+      curves: [{ type: round.targetType, coeff: round.targetCoeff }],
+      points: pts
+    });
+    $('s2-canvas-note').textContent = 'Дәлел ретінде функцияның нақты графигі көрсетілді.';
+  }
+
+  function showStage2Feedback(res) {
+    if (res.passed) sound.success();
+    else sound.wrong();
+
+    const fb = $('s2-feedback');
+    fb.classList.remove('hidden', 'ok', 'err');
+    fb.classList.add(res.passed ? 'ok' : 'err');
+    const ptsNote = res.pointsAwarded > 0 ? ` <b>(+${res.pointsAwarded} ұпай)</b>` : '';
+    fb.innerHTML = `${res.passed ? 'Тамаша! ' : 'Мұқият қара: '}${res.explanationHTML}${ptsNote}`;
+
+    $('btn-s2-next').classList.remove('hidden');
+    updateStatusStrip();
+  }
+
+  $('btn-s2-submit-passport').addEventListener('click', () => {
+    if (!session || session.getProgressInfo().roundResolved) return;
+    const round = session.getCurrentRound();
+    const res = session.submitStage2({ kind: 'passport', answers: s2PassportAnswers });
+
+    $('s2-passport-fields').querySelectorAll('.passport-field').forEach((fieldEl) => {
+      const fid = fieldEl.dataset.fieldId;
+      const fResult = res.fieldResults.find((r) => r.id === fid);
+      fieldEl.querySelectorAll('.choice-pill').forEach((pill) => {
+        pill.disabled = true;
+        if (pill.dataset.opt === fResult.correctAnswer) pill.classList.add('correct');
+        else if (pill.classList.contains('selected') && !fResult.ok) pill.classList.add('wrong');
+      });
+    });
+
+    $('btn-s2-submit-passport').classList.add('hidden');
+    revealStage2ProofGraph(round);
+    showStage2Feedback(res);
+  });
+
+  $('btn-s2-next').addEventListener('click', () => {
+    sound.tick();
+    session.nextRound();
+    loadActiveStageRound();
+  });
+
+  // ================= STAGE 3: BLITZ =================
+  function renderStage3Round() {
+    showScreen('stage3');
+    const round = session.getCurrentRound();
+
+    $('s3-feedback').classList.add('hidden');
+    $('btn-s3-next').classList.add('hidden');
+    $('s3-prompt').innerHTML = round.promptHTML;
+
+    if (round.graphPreview) {
+      planes.stage3.setScene({
+        curves: [{ type: round.graphPreview.type, coeff: round.graphPreview.coeff }],
+        points: round.graphPreview.points || []
+      });
+      $('s3-canvas-note').textContent = 'Сызбадағы график пен белгіленген нүктеге назар аудар.';
+    } else {
+      planes.stage3.setScene({ curves: [], points: [] });
+      $('s3-canvas-note').textContent = 'Жауап берген соң график осы жазықтықта тексеріледі.';
+    }
+
+    const optBox = $('s3-options');
+    optBox.innerHTML = round.options.map((opt, idx) => `
+      <button type="button" class="blitz-opt-btn" data-opt-idx="${idx}">
+        <span class="opt-key">${idx + 1}</span>
+        <span>${opt.labelHTML || escapeHTML(opt.label)}</span>
+      </button>
+    `).join('');
+
+    optBox.querySelectorAll('.blitz-opt-btn').forEach((btn) => {
+      btn.addEventListener('click', () => handleStage3Answer(Number(btn.dataset.optIdx)));
+    });
+
+    blitzRemaining = 20;
+    blitzPaused = false;
+    $('btn-s3-pause').textContent = 'Пауза';
+    $('btn-s3-pause').classList.remove('active');
+    updateBlitzTimerUI();
+
+    stopBlitzTimer();
+    blitzInterval = setInterval(() => {
+      if (blitzPaused || session.getProgressInfo().roundResolved) return;
+      blitzRemaining = Math.max(0, +(blitzRemaining - 0.2).toFixed(1));
+      updateBlitzTimerUI();
+      if (blitzRemaining <= 0) {
+        handleStage3Answer(-1);
+      }
+    }, 200);
+  }
+
+  function updateBlitzTimerUI() {
+    const secs = Math.ceil(blitzRemaining);
+    $('s3-timer-label').textContent = blitzPaused ? 'Пауза' : `${secs} сек`;
+    const pct = Math.max(0, (blitzRemaining / 20) * 100);
+    const fill = $('s3-timer-fill');
+    fill.style.width = `${pct}%`;
+    fill.classList.toggle('urgent', blitzRemaining <= 5);
+  }
+
+  function handleStage3Answer(chosenIdx) {
+    if (!session || session.getProgressInfo().roundResolved) return;
+    stopBlitzTimer();
+    const round = session.getCurrentRound();
+    const res = session.submitStage3(chosenIdx, blitzRemaining);
+
+    $('s3-options').querySelectorAll('.blitz-opt-btn').forEach((btn, idx) => {
+      btn.disabled = true;
+      if (idx === res.correctIndex) btn.classList.add('correct');
+      else if (idx === chosenIdx && !res.passed) btn.classList.add('wrong');
+    });
+
+    planes.stage3.setScene({
+      curves: [{ type: round.targetType, coeff: round.targetCoeff }],
+      points: round.graphPreview ? round.graphPreview.points : []
+    });
+
+    if (res.passed) sound.success();
+    else sound.wrong();
+
+    const fb = $('s3-feedback');
+    fb.classList.remove('hidden', 'ok', 'err');
+    fb.classList.add(res.passed ? 'ok' : 'err');
+    const timeoutPrefix = chosenIdx === -1 ? 'Уақыт аяқталды! ' : res.passed ? 'Дұрыс! ' : 'Қате! ';
+    const ptsText = res.passed ? ` <b>(+${res.pointsAwarded} ұпай)</b>` : '';
+    fb.innerHTML = `${timeoutPrefix}${res.explanationHTML}${ptsText}`;
+
+    $('btn-s3-next').classList.remove('hidden');
+    updateStatusStrip();
+  }
+
+  $('btn-s3-pause').addEventListener('click', () => {
+    if (!session || session.getProgressInfo().roundResolved) return;
+    blitzPaused = !blitzPaused;
+    $('btn-s3-pause').textContent = blitzPaused ? 'Жалғастыру' : 'Пауза';
+    $('btn-s3-pause').classList.toggle('active', blitzPaused);
+    updateBlitzTimerUI();
+  });
+
+  $('btn-s3-next').addEventListener('click', () => {
+    sound.tick();
+    session.nextRound();
+    loadActiveStageRound();
+  });
+
+  // Keyboard shortcuts 1-4 for Stage 3
+  window.addEventListener('keydown', (e) => {
+    if (screens.stage3.classList.contains('hidden')) return;
+    if (!session || session.getProgressInfo().roundResolved) return;
+    if (['1', '2', '3', '4'].includes(e.key)) {
+      handleStage3Answer(Number(e.key) - 1);
+    }
+  });
+
+  // ================= SANDBOX (TEACHER LAB) =================
+  function renderSandbox() {
+    const controlsBox = $('sandbox-controls');
+    const types = ['ax2', 'ax3', 'inv'];
+
+    controlsBox.innerHTML = types.map((t) => {
+      const layer = sandboxLayers[t];
+      const pool = COEFF_SETS[t];
+      const idx = pool.indexOf(layer.coeff);
+      const props = getFunctionProperties(t, layer.coeff);
+      const param = t === 'inv' ? 'k' : 'a';
+
+      return `
+        <div class="sandbox-layer-card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+            <label style="display:flex; align-items:center; gap:0.5rem; font-weight:800;">
+              <input type="checkbox" data-sb-toggle="${t}" ${layer.active ? 'checked' : ''} />
+              <span>${layer.label}:</span>
+              <span class="formula-badge ${t}" style="padding:0.15rem 0.55rem;">${formatFormulaHTML(t, layer.coeff)}</span>
+            </label>
+            <span style="font-size:0.82rem; color:var(--ink-muted); font-weight:600;">${props.quadrants}</span>
+          </div>
+          <div class="stepper-row" style="margin-top:0.5rem;">
+            <span style="font-size:0.84rem; font-weight:700; min-width:3.8rem;">${param} = ${formatNumKz(layer.coeff)}</span>
+            <input type="range" class="coeff-slider" data-sb-slider="${t}" min="0" max="${pool.length - 1}" step="1" value="${idx}" ${layer.active ? '' : 'disabled'} />
+          </div>
+          <div style="font-size:0.81rem; color:var(--ink-muted); margin-top:0.3rem;">
+            ${props.symmetry} • ${props.monotonicity}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    controlsBox.querySelectorAll('[data-sb-toggle]').forEach((chk) => {
+      chk.addEventListener('change', () => {
+        const t = chk.dataset.sbToggle;
+        sandboxLayers[t].active = chk.checked;
+        sound.tick();
+        renderSandbox();
+      });
+    });
+
+    controlsBox.querySelectorAll('[data-sb-slider]').forEach((sl) => {
+      sl.addEventListener('input', () => {
+        const t = sl.dataset.sbSlider;
+        sandboxLayers[t].coeff = COEFF_SETS[t][Number(sl.value)];
+        renderSandbox();
+      });
+    });
+
+    const activeCurves = types
+      .filter((t) => sandboxLayers[t].active)
+      .map((t) => ({ type: t, coeff: sandboxLayers[t].coeff }));
+    planes.sandbox.setScene({ curves: activeCurves, points: [] });
+
+    // Values table
+    const xs = [-3, -2, -1, 0, 1, 2, 3];
+    const headRow = `<tr><th>Функция \\ x</th>${xs.map((x) => `<th>${x}</th>`).join('')}</tr>`;
+    const bodyRows = types
+      .filter((t) => sandboxLayers[t].active)
+      .map((t) => {
+        const c = sandboxLayers[t].coeff;
+        const cells = xs.map((x) => {
+          const val = evalFunc(t, c, x);
+          if (val === null) return '<td style="color:var(--ink-muted);">жоқ</td>';
+          return `<td>${formatNumKz(Math.round(val * 100) / 100)}</td>`;
+        }).join('');
+        return `<tr><td><b>${formatFormulaHTML(t, c)}</b></td>${cells}</tr>`;
+      }).join('');
+
+    $('sandbox-table').innerHTML = headRow + (bodyRows || '<tr><td colspan="8">Кемінде бір функцияны қосыңыз.</td></tr>');
+  }
+
+  // ================= SUMMARY SCREEN =================
+  function renderSummaryScreen() {
+    showScreen('summary');
+    sound.fanfare();
+    const sum = session.getSummary();
+
+    $('sum-stars').textContent = '★ '.repeat(sum.stars) + '☆ '.repeat(3 - sum.stars);
+
+    if (sum.isTeam) {
+      $('sum-title').textContent = sum.winnerLabel;
+      $('sum-subtitle').textContent = `Жалпы дәлдік: ${sum.totalQuestions} есептің ${sum.totalCorrect}-і дұрыс (${sum.accuracyPct}%)`;
+      const pod = $('sum-team-podium');
+      pod.classList.remove('hidden');
+      pod.innerHTML = sum.teams.map((t) => `
+        <div class="mastery-card">
+          <strong style="font-size:1.05rem;">${escapeHTML(t.name)}</strong>
+          <div style="font-size:1.45rem; font-weight:800; color:var(--blue-ax2); margin:0.2rem 0;">${t.score} ұпай</div>
+          <span style="font-size:0.84rem; color:var(--ink-muted);">Дұрыс жауап: ${t.correct} / ${t.total}</span>
+        </div>
+      `).join('');
+    } else {
+      $('sum-title').textContent = `${sum.badgeTitle}!`;
+      $('sum-subtitle').textContent = `Жинаған ұпайың: ${sum.totalScore} • Дұрыс жауап: ${sum.totalCorrect} / ${sum.totalQuestions} (${sum.accuracyPct}%) • Ең үздік серия: ${sum.bestStreak}`;
+      $('sum-team-podium').classList.add('hidden');
+    }
+
+    const typeMeta = [
+      { key: 'ax2', titleHTML: '<span class="math-expr"><i>y</i> = <i>ax</i><sup>2</sup></span> (Парабола)', color: 'var(--blue-ax2)' },
+      { key: 'ax3', titleHTML: '<span class="math-expr"><i>y</i> = <i>ax</i><sup>3</sup></span> (Кубтық парабола)', color: 'var(--violet-ax3)' },
+      { key: 'inv', titleHTML: '<span class="math-expr"><i>y</i> = <span class="math-frac"><span class="num"><i>k</i></span><span class="den"><i>x</i></span></span></span> (Гипербола)', color: 'var(--teal-inv)' }
+    ];
+
+    $('sum-mastery-grid').innerHTML = typeMeta.map((tm) => {
+      const stat = sum.masteryByType[tm.key];
+      return `
+        <div class="mastery-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span>${tm.titleHTML}</span>
+            <strong>${stat.total > 0 ? stat.percent + '%' : '—'}</strong>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="width:${stat.percent}%; background:${tm.color};"></div>
+          </div>
+          <div style="font-size:0.8rem; color:var(--ink-muted); margin-top:0.3rem;">${stat.correct} / ${stat.total} тапсырма дұрыс</div>
+        </div>
+      `;
+    }).join('');
+
+    const mistakesList = $('sum-mistakes-list');
+    if (sum.mistakes.length === 0) {
+      mistakesList.innerHTML = '<div class="feedback-banner ok">Бірде-бір қате жоқ! Барлық тапсырманы мінсіз орындадыңдар!</div>';
+    } else {
+      mistakesList.innerHTML = sum.mistakes.map((m) => `
+        <div class="mistake-item">
+          <div style="font-weight:700; margin-bottom:0.2rem;">${m.titleHTML}</div>
+          <div style="color:var(--ok); font-weight:600; margin-bottom:0.2rem;">${m.correctHTML}</div>
+          <div style="color:var(--ink-muted); font-size:0.86rem;">${m.explanationHTML}</div>
+        </div>
+      `).join('');
+    }
+  }
+
+  $('btn-play-again').addEventListener('click', () => startNewGame(lastStageSelection));
+  $('btn-back-lobby').addEventListener('click', () => {
+    sound.tick();
+    showScreen('lobby');
+    renderLobbyDemo('all');
+  });
+
+  renderLobbyDemo('all');
+}
+
+function escapeHTML(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initFunctionLabApp);
+} else {
+  initFunctionLabApp();
+}
+})();
+</script>
+</body>
+</html>

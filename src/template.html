@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Функция зертханасы — 7-сынып Алгебра ойыны</title>
+  <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <button id="btn-home" class="tool-btn hidden" type="button" title="Басты мәзірге оралу">← Мәзір</button>
+        <h1 class="brand-title">Функция зертханасы</h1>
+        <span class="grade-pill">7-сынып • Алгебра</span>
+      </div>
+      <div class="toolbar-actions">
+        <button id="btn-cheatsheet" class="tool-btn" type="button">Анықтама кестесі</button>
+        <button id="btn-lock-ref" class="tool-btn" type="button" title="Жарыс кезінде анықтаманы жасыру/ашу">Анықтама ашық</button>
+        <button id="btn-board-scale" class="tool-btn" type="button" title="Интербелсенді тақтаға арналған ірі қаріп">Ірі қаріп</button>
+        <button id="btn-theme" class="tool-btn" type="button">Түнгі режим</button>
+        <button id="btn-sound" class="tool-btn active" type="button">Дыбыс: Қосулы</button>
+      </div>
+    </header>
+
+    <!-- Live Status & Score Strip -->
+    <section id="status-strip" class="status-strip hidden" aria-live="polite">
+      <div class="stage-indicator">
+        <span id="status-stage-name">1-кезең: График мергені</span>
+        <span id="status-round-count" class="round-counter">1 / 6 раунд</span>
+      </div>
+      <div id="status-score-area" class="team-board"></div>
+    </section>
+
+    <!-- LOBBY SCREEN -->
+    <main id="screen-lobby" class="lobby-grid">
+      <section class="panel">
+        <h2 class="hero-heading">Функция графиктері мен қасиеттерін зерттеп, сынақтан өт!</h2>
+        <p class="hero-lead">
+          7-сынып алгебра курсындағы үш негізгі функцияның графигін координаталық жазықтықта құрастыр, қасиеттерін анықта және блиц-есептерде жылдамдығыңды тексер.
+        </p>
+
+        <div class="formula-trio">
+          <span class="formula-badge ax2"><span class="math-expr"><i>y</i> = <i>ax</i><sup>2</sup></span> (парабола)</span>
+          <span class="formula-badge ax3"><span class="math-expr"><i>y</i> = <i>ax</i><sup>3</sup></span> (кубтық парабола)</span>
+          <span class="formula-badge inv"><span class="math-expr"><i>y</i> = <span class="math-frac"><span class="num"><i>k</i></span><span class="den"><i>x</i></span></span></span>, <i>k</i> ≠ 0 (гипербола)</span>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="Ойын режимі">
+          <button id="mode-solo-btn" class="mode-tab selected" type="button">Жеке миссия (1 оқушы)</button>
+          <button id="mode-team-btn" class="mode-tab" type="button">Командалық сайыс (2–3 топ)</button>
+        </div>
+
+        <div id="team-setup-box" class="team-setup-box hidden">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+            <strong style="font-size:0.9rem;">Қатысатын топтар саны:</strong>
+            <div style="display:flex; gap:0.4rem;">
+              <button id="team-count-2" class="tool-btn active" type="button">2 топ</button>
+              <button id="team-count-3" class="tool-btn" type="button">3 топ</button>
+            </div>
+          </div>
+          <div id="team-name-inputs" class="team-inputs">
+            <input id="team-input-0" type="text" value="Парабола" maxlength="20" aria-label="1-топ атауы" />
+            <input id="team-input-1" type="text" value="Гипербола" maxlength="20" aria-label="2-топ атауы" />
+            <input id="team-input-2" class="hidden" type="text" value="Куб" maxlength="20" aria-label="3-топ атауы" />
+          </div>
+        </div>
+
+        <button id="btn-start-full" class="primary-btn" type="button">Толық миссияны бастау (3 кезең)</button>
+
+        <div class="stage-cards">
+          <button id="btn-start-s1" class="stage-card-btn" type="button">
+            <strong>1-кезең: График мергені</strong>
+            <span>Коэффициентті слайдермен реттеп, нысана нүктелерден өткіз</span>
+          </button>
+          <button id="btn-start-s2" class="stage-card-btn" type="button">
+            <strong>2-кезең: Қасиеттер детективі</strong>
+            <span>Функция төлқұжатын толтыр және жалған тұжырымды тап</span>
+          </button>
+          <button id="btn-start-s3" class="stage-card-btn" type="button">
+            <strong>3-кезең: Блиц-дуэль</strong>
+            <span>Мәндер кестесі мен белгісіз a, k коэффициенттерін жылдам есепте</span>
+          </button>
+          <button id="btn-open-sandbox" class="stage-card-btn" type="button">
+            <strong>Еркін зертхана (Мұғалімге)</strong>
+            <span>Үш функцияны қатар сызып, сабақта салыстырып көрсету</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.65rem; flex-wrap:wrap;">
+          <strong style="font-size:0.95rem;">Үлгі координаталық жазықтық</strong>
+          <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+            <button data-demo="all" class="tool-btn active demo-filter-btn" type="button">Барлығы</button>
+            <button data-demo="ax2" class="tool-btn demo-filter-btn" type="button">y = x²</button>
+            <button data-demo="ax3" class="tool-btn demo-filter-btn" type="button">y = x³</button>
+            <button data-demo="inv" class="tool-btn demo-filter-btn" type="button">y = 4/x</button>
+          </div>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="canvas-lobby"></canvas>
+        </div>
+        <p class="canvas-caption">Курсорды (немесе саусақты) жазықтық үстімен жүргізіп, нүкте координаталарын көре аласың.</p>
+      </section>
+    </main>
+
+    <!-- STAGE 1: GRAPH SNIPER -->
+    <section id="screen-stage1" class="play-grid hidden">
+      <div class="panel">
+        <div class="canvas-frame">
+          <canvas id="canvas-stage1"></canvas>
+        </div>
+        <p class="canvas-caption">Сары нүктелер — нысаналар. Графигің барлық нысанадан дәл өтуі керек!</p>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+          <h2 style="margin:0; font-size:1.2rem;">Нысана нүктелерден өтетін функцияны құрастыр</h2>
+          <button id="btn-s1-hint" class="tool-btn" type="button">Кеңес алу</button>
+        </div>
+        <p id="s1-targets-text" style="margin:0.5rem 0 0.75rem; color:var(--ink-muted); font-weight:600;"></p>
+
+        <div id="s1-hint-box" class="feedback-banner hint hidden"></div>
+
+        <label style="font-weight:700; font-size:0.9rem; display:block;">1. Функция түрін таңда:</label>
+        <div class="func-type-grid">
+          <button data-ftype="ax2" class="func-type-btn active-ax2" type="button">
+            <span class="math-expr"><i>y</i> = <i>ax</i><sup>2</sup></span>
+          </button>
+          <button data-ftype="ax3" class="func-type-btn" type="button">
+            <span class="math-expr"><i>y</i> = <i>ax</i><sup>3</sup></span>
+          </button>
+          <button data-ftype="inv" class="func-type-btn" type="button">
+            <span class="math-expr"><i>y</i> = <span class="math-frac"><span class="num"><i>k</i></span><span class="den"><i>x</i></span></span></span>
+          </button>
+        </div>
+
+        <div class="coeff-box">
+          <div class="coeff-header">
+            <span id="s1-param-label" style="font-weight:700; font-size:0.92rem;">2. Коэффициент мәні (a ≠ 0):</span>
+            <span id="s1-live-formula" class="live-formula-pill"></span>
+          </div>
+          <div class="stepper-row">
+            <button id="btn-s1-minus" class="step-btn" type="button" aria-label="Коэффициентті азайту">−</button>
+            <input id="s1-slider" class="coeff-slider" type="range" min="0" max="7" step="1" value="5" aria-label="Коэффициент слайдері" />
+            <button id="btn-s1-plus" class="step-btn" type="button" aria-label="Коэффициентті көбейту">+</button>
+          </div>
+          <div id="s1-coeff-chips" class="coeff-chips"></div>
+        </div>
+
+        <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+          <button id="btn-s1-fire" class="primary-btn" type="button" style="flex:1;">Графикті тексеру!</button>
+          <button id="btn-s1-next" class="primary-btn hidden" type="button" style="flex:1;">Келесі раунд</button>
+        </div>
+
+        <div id="s1-feedback" class="feedback-banner hidden"></div>
+      </div>
+    </section>
+
+    <!-- STAGE 2: PROPERTIES DETECTIVE -->
+    <section id="screen-stage2" class="play-grid hidden">
+      <div class="panel">
+        <div class="canvas-frame">
+          <canvas id="canvas-stage2"></canvas>
+        </div>
+        <p id="s2-canvas-note" class="canvas-caption"></p>
+      </div>
+
+      <div class="panel">
+        <h2 id="s2-heading" style="margin:0 0 0.45rem; font-size:1.22rem;"></h2>
+        <div id="s2-formula-banner" style="font-size:1.35rem; margin-bottom:0.85rem;"></div>
+
+        <div id="s2-passport-container" class="hidden">
+          <div id="s2-passport-fields"></div>
+          <button id="btn-s2-submit-passport" class="primary-btn" type="button">Төлқұжатты тексеру</button>
+        </div>
+
+        <div id="s2-lie-container" class="hidden">
+          <p style="margin:0 0 0.5rem; color:var(--ink-muted); font-size:0.92rem;">Төмендегі 4 пікірдің 3-еуі дұрыс, ал <b>1-еуі қате</b>. Қате тұжырымды басып әшкереле:</p>
+          <div id="s2-statements-list" class="statement-list"></div>
+        </div>
+
+        <div id="s2-feedback" class="feedback-banner hidden"></div>
+        <button id="btn-s2-next" class="primary-btn hidden" type="button" style="margin-top:0.8rem;">Келесі тапсырма</button>
+      </div>
+    </section>
+
+    <!-- STAGE 3: BLITZ DUEL -->
+    <section id="screen-stage3" class="play-grid hidden">
+      <div class="panel">
+        <div class="canvas-frame">
+          <canvas id="canvas-stage3"></canvas>
+        </div>
+        <p id="s3-canvas-note" class="canvas-caption"></p>
+      </div>
+
+      <div class="panel">
+        <div class="timer-bar-row">
+          <strong id="s3-timer-label" style="min-width:3.8rem;">20 сек</strong>
+          <div class="timer-track">
+            <div id="s3-timer-fill" class="timer-fill" style="width:100%;"></div>
+          </div>
+          <button id="btn-s3-pause" class="tool-btn" type="button">Пауза</button>
+        </div>
+
+        <div id="s3-prompt" style="font-size:1.08rem; font-weight:600; line-height:1.45;"></div>
+
+        <div id="s3-options" class="blitz-options"></div>
+
+        <div id="s3-feedback" class="feedback-banner hidden"></div>
+        <button id="btn-s3-next" class="primary-btn hidden" type="button" style="margin-top:0.8rem;">Келесі сұрақ</button>
+      </div>
+    </section>
+
+    <!-- SANDBOX: TEACHER LAB -->
+    <section id="screen-sandbox" class="sandbox-grid hidden">
+      <div class="panel">
+        <div class="canvas-frame">
+          <canvas id="canvas-sandbox"></canvas>
+        </div>
+        <p class="canvas-caption">Сабақта функцияларды қатар қосып, коэффициенттің графикке қалай әсер ететінін салыстырыңыз.</p>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin:0 0 0.7rem; font-size:1.22rem;">Еркін зертхана (Салыстыру тақтасы)</h2>
+        <div id="sandbox-controls"></div>
+        <div style="overflow-x:auto; margin-top:0.85rem;">
+          <strong style="font-size:0.9rem; display:block; margin-bottom:0.35rem;">Мәндер кестесі (таңдалған функциялар үшін):</strong>
+          <table id="sandbox-table" class="ref-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUMMARY SCREEN -->
+    <section id="screen-summary" class="panel hidden" style="max-width:880px; margin:0 auto;">
+      <div style="text-align:center; padding:0.4rem 0 1rem; border-bottom:1px solid var(--line);">
+        <div id="sum-stars" style="font-size:2.1rem; color:var(--amber); letter-spacing:0.2rem;">★ ★ ★</div>
+        <h2 id="sum-title" style="margin:0.3rem 0; font-size:1.6rem;">Функция шебері!</h2>
+        <p id="sum-subtitle" style="margin:0; color:var(--ink-muted); font-weight:600;"></p>
+      </div>
+
+      <div id="sum-team-podium" class="mastery-grid hidden"></div>
+
+      <h3 style="font-size:1.05rem; margin:1.1rem 0 0.4rem;">Функция түрлері бойынша меңгеру деңгейі:</h3>
+      <div id="sum-mastery-grid" class="mastery-grid"></div>
+
+      <div id="sum-mistakes-section" style="margin-top:1.1rem;">
+        <h3 style="font-size:1.05rem; margin:0 0 0.5rem;">Қатемен жұмыс (талдау):</h3>
+        <div id="sum-mistakes-list"></div>
+      </div>
+
+      <div style="display:flex; gap:0.7rem; flex-wrap:wrap; margin-top:1.25rem;">
+        <button id="btn-play-again" class="primary-btn" type="button" style="flex:1;">Жаңа есептермен қайта ойнау</button>
+        <button id="btn-back-lobby" class="tool-btn" type="button" style="padding:0.8rem 1.2rem;">Басты мәзірге оралу</button>
+      </div>
+    </section>
+
+    <!-- REFERENCE SHEET MODAL -->
+    <div id="modal-cheatsheet" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ref-modal-title">
+      <div class="modal-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.5rem;">
+          <h2 id="ref-modal-title" style="margin:0; font-size:1.2rem;">7-сынып: Функциялар мен олардың қасиеттері</h2>
+          <button id="btn-close-cheatsheet" class="tool-btn" type="button">Жабу ✕</button>
+        </div>
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>Қасиеті</th>
+              <th><span class="math-expr"><i>y</i> = <i>ax</i><sup>2</sup></span> (<i>a</i> ≠ 0)</th>
+              <th><span class="math-expr"><i>y</i> = <i>ax</i><sup>3</sup></span> (<i>a</i> ≠ 0)</th>
+              <th><span class="math-expr"><i>y</i> = <span class="math-frac"><span class="num"><i>k</i></span><span class="den"><i>x</i></span></span></span> (<i>k</i> ≠ 0)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>График атауы</b></td>
+              <td>Парабола</td>
+              <td>Кубтық парабола</td>
+              <td>Гипербола (екі тармақ)</td>
+            </tr>
+            <tr>
+              <td><b>Анықталу облысы (<i>x</i>)</b></td>
+              <td><i>x</i> — кез келген сан</td>
+              <td><i>x</i> — кез келген сан</td>
+              <td><i>x</i> ≠ 0 (0-ден басқа сандар)</td>
+            </tr>
+            <tr>
+              <td><b>Мәндер жиыны (<i>y</i>)</b></td>
+              <td><i>a</i> &gt; 0 болса: <i>y</i> ≥ 0<br/><i>a</i> &lt; 0 болса: <i>y</i> ≤ 0</td>
+              <td><i>y</i> — кез келген сан</td>
+              <td><i>y</i> ≠ 0 (0-ден басқа сандар)</td>
+            </tr>
+            <tr>
+              <td><b>Ширектері</b></td>
+              <td><i>a</i> &gt; 0: I және II (тармағы жоғары)<br/><i>a</i> &lt; 0: III және IV (тармағы төмен)</td>
+              <td><i>a</i> &gt; 0: I және III ширек<br/><i>a</i> &lt; 0: II және IV ширек</td>
+              <td><i>k</i> &gt; 0: I және III ширек<br/><i>k</i> &lt; 0: II және IV ширек</td>
+            </tr>
+            <tr>
+              <td><b>Симметриясы</b></td>
+              <td><i>Oy</i> осіне қатысты симметриялы</td>
+              <td>(0; 0) нүктесіне қатысты симметриялы</td>
+              <td>(0; 0) нүктесіне қатысты симметриялы</td>
+            </tr>
+            <tr>
+              <td><b>Өсу және кемуі</b></td>
+              <td><i>a</i> &gt; 0: <i>x</i> ≤ 0 кемиді, <i>x</i> ≥ 0 өседі<br/><i>a</i> &lt; 0: <i>x</i> ≤ 0 өседі, <i>x</i> ≥ 0 кемиді</td>
+              <td><i>a</i> &gt; 0: барлық <i>x</i>-те өседі<br/><i>a</i> &lt; 0: барлық <i>x</i>-те кемиді</td>
+              <td><i>k</i> &gt; 0: <i>x</i> &lt; 0 және <i>x</i> &gt; 0 әр бөлігінде кемиді<br/><i>k</i> &gt; 0 емес (<i>k</i> &lt; 0): әр бөлігінде өседі</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>/*__INLINE_JS__*/</script>
+</body>
+</html>
