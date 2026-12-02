@@ -6,7 +6,7 @@ export const COEFF_SETS = {
 
 export const STAGE1_COEFF_SETS = {
   ax2: [-3, -2, -1, -0.5, 0.5, 1, 2, 3],
-  ax3: [-2, -1, -0.5, 0.5, 1, 2],
+  ax3: [-1, -0.5, 0.5, 1],
   inv: [-8, -6, -4, -3, -2, 2, 3, 4, 6, 8]
 };
 
